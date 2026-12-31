@@ -507,6 +507,29 @@ class Languages(unittest.TestCase):
         self.assertIn('data-lang="de" aria-pressed="true"', html)
 
 
+class Signal(unittest.TestCase):
+    """docker stop sends SIGTERM: the admin session is released before exiting."""
+
+    def test_sigterm_releases_the_session(self):
+        import signal as sg
+        box = fake_box()
+        calls = []
+        box.logout = lambda: calls.append("logout") or True
+        real_exit = bx.os._exit
+        real_term = sg.getsignal(sg.SIGTERM)
+        real_int = sg.getsignal(sg.SIGINT)
+        bx.os._exit = lambda code: calls.append(("exit", code))
+        try:
+            bx.install_cleanup(box)
+            sg.raise_signal(sg.SIGTERM)
+            sg.raise_signal(sg.SIGINT)
+        finally:
+            sg.signal(sg.SIGTERM, real_term)
+            sg.signal(sg.SIGINT, real_int)
+            bx.os._exit = real_exit
+        self.assertEqual(calls, ["logout", ("exit", 0), "logout", ("exit", 0)])
+
+
 class Standard(unittest.TestCase):
     """Conventions and switches: landing page, disableable pause."""
 

@@ -11,6 +11,7 @@ import json
 import os
 import random
 import re
+import signal
 import ssl
 import sys
 import threading
@@ -887,6 +888,16 @@ def discover(box, out):
     print("report:", out)
 
 
+def install_cleanup(box):
+    # docker stop sends SIGTERM: give the admin session back instead of leaving it open on the
+    # box for the next container, which then gets 503 for ~10 min (measured 2026-12-31).
+    def release(*_):
+        box.logout()
+        os._exit(0)
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, release)
+
+
 def main():
     p = argparse.ArgumentParser(description="Prometheus exporter for the Sunrise Connect Box 3")
     p.add_argument("--une-passe", action="store_true", help="one poll on stdout, then exit")
@@ -907,6 +918,7 @@ def main():
     state = State(box)
     threading.Thread(target=state.loop, daemon=True).start()
     print("box-exporter on :%d · box %s · interval %.0f s" % (PORT, BOX, INTERVAL))
+    install_cleanup(box)
     make_server(state).serve_forever()
     return 0
 
