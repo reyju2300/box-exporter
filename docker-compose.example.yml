@@ -1,0 +1,50 @@
+# Exemple minimal : à copier en docker-compose.yml et adapter.
+#   cp docker-compose.example.yml docker-compose.yml
+#   cp .env.example .env
+# Le secret et les variables viennent de fichiers, rien n'est en dur ici.
+services:
+  box-exporter:
+    build: .
+    image: box-exporter:1.0
+    container_name: box-exporter
+    restart: unless-stopped
+
+    # Utilisateur non root. Compose monte secrets: file: comme un bind mount : le
+    # fichier secret et ./data doivent appartenir à cet uid (chown 1000:1000).
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+
+    environment:
+      TZ: ${TZ:-Europe/Zurich}
+      BOX_URL: ${BOX_URL:?}                  # https://192.168.1.1
+      PORT: 9706
+      INTERVALLE: ${INTERVALLE:-60}
+      BOX_PAUSE_DEFAUT: ${BOX_PAUSE_DEFAUT:-10}
+      BOX_PAUSE_MAX: ${BOX_PAUSE_MAX:-15}
+      BOX_PAUSE_ENABLE: ${BOX_PAUSE_ENABLE:-1}   # 0 retire /pause et /box-pause-ui
+
+    secrets:
+      - box_admin
+    volumes:
+      - ./data:/data                         # certificat épinglé, sorties de --decouverte
+
+    # Facultatif : joindre l'exporteur depuis l'hôte (Prometheus hors Docker).
+    # ports:
+    #   - "127.0.0.1:9706:9706"
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+secrets:
+  box_admin:
+    file: ./secrets/box_admin

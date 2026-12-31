@@ -1,0 +1,10 @@
+# Données locales et secrets : jamais dans le dépôt
+.env
+secrets/
+data/
+box-cert.pem
+
+# Python
+__pycache__/
+*.pyc
+.venv/
