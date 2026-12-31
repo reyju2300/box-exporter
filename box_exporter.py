@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exporteur Prometheus pour les box câbles Liberty Global (Connect Box 3, firmware LG-RDK).
+"""Exporteur Prometheus pour les box câbles Liberty Global (Sunrise Connect Box 3, firmware LG-RDK).
 
 Projet non officiel : l'API REST de la box n'est pas documentée et peut changer à chaque firmware.
 Modes : (défaut) boucle de fond + /metrics et /healthz sur $PORT ; --une-passe (relevé sur stdout) ;
@@ -413,7 +413,7 @@ def releve(box, sans_session=False):
         return m
 
     # Partie derrière login : absente ou en erreur, ces séries disparaissent sans casser le reste.
-    # Formes réelles constatées sur la Connect Box 3 (F3896LG, LG-RDK 14.12.3) le 2026-12-06.
+    # Formes réelles constatées sur la Sunrise Connect Box 3 (F3896LG, LG-RDK 14.12.3) le 2026-12-06.
     statut_info, info = lire(ROUTES_AUTH["info"], authentifie=True)
     if statut_info == 200 and isinstance(info, dict):
         d = info.get("info") or {}
@@ -908,7 +908,7 @@ def decouverte(box, sortie):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Exporteur Prometheus pour Connect Box 3")
+    p = argparse.ArgumentParser(description="Exporteur Prometheus pour Sunrise Connect Box 3")
     p.add_argument("--une-passe", action="store_true", help="un relevé sur stdout puis sortie")
     p.add_argument("--decouverte", action="store_true", help="dump JSON des routes candidates")
     a = p.parse_args()

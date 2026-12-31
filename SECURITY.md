@@ -11,7 +11,7 @@ reproduit, et ce que tu observes.
 
 ## Périmètre
 
-Ce dépôt ne contient que l'exporteur. Les vulnérabilités du firmware de la Connect Box 3
+Ce dépôt ne contient que l'exporteur. Les vulnérabilités du firmware de la Sunrise Connect Box 3
 elle-même ne sont pas du ressort du projet ; signalement à l'opérateur ou au fabricant.
 
 ## Bonnes pratiques d'exploitation
