@@ -84,6 +84,9 @@ wird in dB umgerechnet (41,0), damit er in dieselbe Serie wie die QAM-Kanäle pa
 
 ## Installation
 
+Veröffentlichte Images liegen auf GHCR: `docker pull ghcr.io/reyju2300/box-exporter:1.2.0` (oder `:latest`).
+Das Compose-Beispiel unten nutzt es; für einen lokalen Build `image:` durch `build: .` ersetzen.
+
 ### Mit Docker Compose
 
 1. Ordner und Geheimnis vorbereiten (das Passwort steht **nie** im Image oder im Compose):
@@ -115,7 +118,7 @@ wird in dB umgerechnet (41,0), damit er in dieselbe Serie wie die QAM-Kanäle pa
 4. Starten:
 
    ```sh
-   docker compose up -d --build
+   docker compose up -d
    ```
 
 ### Ohne Docker
@@ -178,6 +181,9 @@ Was der Exporter tut, stammt aus Messungen, nicht aus Annahmen:
 - **Prometheus-Maskierung** der Labels (`\`, `\n`, `"`): ein DHCP-Hostname kann keine erfundene
   Metrikzeile bauen. Höchstens 64 eingehende Verbindungen, 30 s Zeitgrenze.
 
+- **Sauberer Stopp**: SIGTERM oder SIGINT schließt die Admin-Sitzung auf der Box vor dem
+  Beenden — ein Rebuild lässt den nächsten Container nicht auf 503 warten.
+
 ## Sicherheit und Exposition
 
 - `/metrics` enthält das **LAN-Inventar** (IPs, MACs, Hostnames über `box_host_info`): nicht ins
@@ -194,7 +200,7 @@ Was der Exporter tut, stammt aus Messungen, nicht aus Annahmen:
 python3 tests/test_box_exporter.py
 ```
 
-28 Tests, ohne Netz (die Box wird durch feste Antworten ersetzt): keine doppelte Serie, Maximum je
+29 Tests, ohne Netz (die Box wird durch feste Antworten ersetzt): keine doppelte Serie, Maximum je
 Richtung, Kanalsortierung, Kanaltyp und RxMER-Normalisierung, Ereignisfamilien und -prioritäten,
 Geräte (MAC-Sortierung, RSSI, Link-Geschwindigkeit), nicht erreichbare Box, fehlendes Login, `401`
 ohne Wiederholung, DOCSIS-Stockung, Schwelle von zwei Routen, privater Teil, Label-Maskierung,

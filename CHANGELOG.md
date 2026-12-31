@@ -18,5 +18,7 @@ First public release.
   apart from a wrong password, retry after the firmware's DOCSIS hiccup.
 - `/`, `/metrics`, `/healthz`, `box_exporter_build_info{version}`; `HEALTHCHECK` in the image.
 - 29 tests, no network; SIGTERM (docker stop) releases the admin session on the box before exit.
+- Published image on GHCR: `ghcr.io/reyju2300/box-exporter:1.2.0` and `:latest` (built by the
+  `image` workflow on the `v*` tag).
 - Runtime image on `python:3.14-slim`, Debian updates applied at build, pip removed from the
   image (grype triage of 2026-12-31: 21 fixable advisories on 261, none High or Critical).

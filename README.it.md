@@ -83,6 +83,9 @@ riavvio. L'RxMER dei canali OFDM, che il firmware dà in decimi di dB (410), vie
 
 ## Installazione
 
+Le immagini pubblicate sono su GHCR: `docker pull ghcr.io/reyju2300/box-exporter:1.2.0` (o `:latest`).
+L'esempio Compose qui sotto la usa; sostituisci `image:` con `build: .` per costruire in locale.
+
 ### Con Docker Compose
 
 1. Preparare le cartelle e il segreto (la password non è **mai** nell'immagine né nel compose):
@@ -114,7 +117,7 @@ riavvio. L'RxMER dei canali OFDM, che il firmware dà in decimi di dB (410), vie
 4. Avviare:
 
    ```sh
-   docker compose up -d --build
+   docker compose up -d
    ```
 
 ### Senza Docker
@@ -176,6 +179,9 @@ Quello che l'exporter fa viene da misure, non da supposizioni:
 - **Escape Prometheus** delle etichette (`\`, `\n`, `"`): un hostname DHCP non può fabbricare una
   falsa riga di metrica. Al massimo 64 connessioni in arrivo, timeout 30 s.
 
+- **Arresto pulito**: SIGTERM o SIGINT chiude la sessione di amministrazione sulla box prima di
+  uscire — un rebuild non lascia il contenitore successivo in attesa di un 503.
+
 ## Sicurezza ed esposizione
 
 - `/metrics` contiene l'**inventario della LAN** (IP, MAC, hostname tramite `box_host_info`): non
@@ -191,7 +197,7 @@ Quello che l'exporter fa viene da misure, non da supposizioni:
 python3 tests/test_box_exporter.py
 ```
 
-28 test, senza rete (la box è sostituita da risposte fisse): nessuna serie duplicata, massimo per
+29 test, senza rete (la box è sostituita da risposte fisse): nessuna serie duplicata, massimo per
 direzione, ordine dei canali, tipo di canale e normalizzazione dell'RxMER, famiglie e priorità degli
 eventi, dispositivi (ordine per MAC, RSSI, velocità del link), box irraggiungibile, login assente,
 `401` senza nuovo tentativo, singhiozzo DOCSIS, soglia di due rotte, parte privata, escape delle

@@ -89,6 +89,9 @@ ramené en dB (41,0) pour tenir dans la même série que les canaux QAM.
 
 ## Installation
 
+Les images publiées sont sur GHCR : `docker pull ghcr.io/reyju2300/box-exporter:1.2.0` (ou `:latest`).
+L'exemple de compose ci-dessous l'utilise ; remplace `image:` par `build: .` pour construire en local.
+
 ### Avec Docker Compose
 
 1. Préparer les dossiers et le secret (le mot de passe n'est **jamais** dans l'image ni dans le
@@ -121,7 +124,7 @@ ramené en dB (41,0) pour tenir dans la même série que les canaux QAM.
 4. Démarrer :
 
    ```sh
-   docker compose up -d --build
+   docker compose up -d
    ```
 
 ### Sans Docker
@@ -182,6 +185,9 @@ Ce que l'exporteur fait vient de mesures, pas d'hypothèses :
 - **Échappement Prometheus** des étiquettes (`\`, `\n`, `"`) : un hostname DHCP ne peut pas
   fabriquer une fausse ligne de métrique. 64 connexions entrantes au plus, timeout 30 s.
 
+- **Arrêt propre** : SIGTERM ou SIGINT ferme la session d'administration sur la box avant de
+  sortir — un rebuild ne laisse pas le conteneur suivant attendre un 503.
+
 ## Sécurité et exposition
 
 - `/metrics` contient les **IP, MAC et hostnames du LAN** (`box_host_info`) : ne l'expose pas sur
@@ -197,7 +203,7 @@ Ce que l'exporteur fait vient de mesures, pas d'hypothèses :
 python3 tests/test_box_exporter.py
 ```
 
-28 tests, sans réseau (la box est remplacée par des réponses figées) : absence de série
+29 tests, sans réseau (la box est remplacée par des réponses figées) : absence de série
 dupliquée, maximum par direction, tri des canaux, type de canal et normalisation du RxMER,
 familles et priorités d'événements, hôtes (tri par MAC, RSSI, débit de lien), box injoignable,
 login absent, `401` sans reprise, hoquet DOCSIS, seuil de deux routes, partie privée, échappement

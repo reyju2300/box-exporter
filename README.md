@@ -89,6 +89,9 @@ it fits in the same series as QAM channels.
 
 ## Installation
 
+Published images live on GHCR: `docker pull ghcr.io/reyju2300/box-exporter:1.2.0` (or `:latest`).
+The compose example below uses it; replace `image:` by `build: .` to build locally instead.
+
 ### With Docker Compose
 
 1. Prepare the folders and the secret (the password is **never** in the image or the compose file):
@@ -120,7 +123,7 @@ it fits in the same series as QAM channels.
 4. Start:
 
    ```sh
-   docker compose up -d --build
+   docker compose up -d
    ```
 
 ### Without Docker
@@ -180,6 +183,9 @@ What the exporter does comes from measurements, not assumptions:
 - **Prometheus escaping** of labels (`\`, `\n`, `"`): a DHCP hostname cannot forge a metric line.
   At most 64 incoming connections, 30 s timeout.
 
+- **Clean stop**: SIGTERM or SIGINT closes the admin session on the box before exiting — a
+  container rebuild does not leave the next one waiting on 503.
+
 ## Security and exposure
 
 - `/metrics` contains the **LAN inventory** (IPs, MACs, hostnames via `box_host_info`): do not
@@ -196,7 +202,7 @@ What the exporter does comes from measurements, not assumptions:
 python3 tests/test_box_exporter.py
 ```
 
-28 tests, no network (the box is replaced by frozen responses): no duplicate series, maximum per
+29 tests, no network (the box is replaced by frozen responses): no duplicate series, maximum per
 direction, channel ordering, channel type and RxMER normalisation, event families and priorities,
 hosts (MAC ordering, RSSI, link speed), unreachable box, missing login, `401` without retry, DOCSIS
 hiccup, two-route threshold, private part, label escaping, `--decouverte` masking, pause (token

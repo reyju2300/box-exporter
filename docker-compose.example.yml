@@ -4,8 +4,8 @@
 # The secret and the variables come from files; nothing is hard-coded here.
 services:
   box-exporter:
-    build: .
-    image: box-exporter:1.0
+    # Published image (tags: 1.2.0, latest). Replace this line by `build: .` to build locally.
+    image: ghcr.io/reyju2300/box-exporter:1.2.0
     container_name: box-exporter
     restart: unless-stopped
 
