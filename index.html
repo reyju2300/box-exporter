@@ -183,7 +183,12 @@ box_exporter_build_info{version="1.2.0"} 1</code></pre>
 <pre><code>mkdir -p secrets data
 printf '%s\n' 'box-admin-password' &gt; secrets/box_admin
 chmod 600 secrets/box_admin
-docker compose up -d --build</code></pre>
+docker compose up -d</code></pre>
+  <p class="intro"
+     data-en="Published image on GHCR: docker pull ghcr.io/reyju2300/box-exporter:1.2.0 (or :latest). The compose example uses it; replace image: by build: . to build locally."
+     data-fr="Image publiée sur GHCR : docker pull ghcr.io/reyju2300/box-exporter:1.2.0 (ou :latest). L'exemple de compose l'utilise ; remplace image: par build: . pour construire en local."
+     data-de="Veröffentlichtes Image auf GHCR: docker pull ghcr.io/reyju2300/box-exporter:1.2.0 (oder :latest). Das Compose-Beispiel nutzt es; für einen lokalen Build image: durch build: . ersetzen."
+     data-it="Immagine pubblicata su GHCR: docker pull ghcr.io/reyju2300/box-exporter:1.2.0 (o :latest). L'esempio Compose la usa; sostituisci image: con build: . per costruire in locale.">Published image on GHCR: docker pull ghcr.io/reyju2300/box-exporter:1.2.0 (or :latest). The compose example uses it; replace image: by build: . to build locally.</p>
   <p class="intro"
      data-en="Then point Prometheus at it:"
      data-fr="Puis pointez Prometheus dessus&#8239;:" data-de="Dann Prometheus darauf zeigen lassen:" data-it="Poi punta Prometheus su di lui:">Then point Prometheus at it:</p>
@@ -205,8 +210,8 @@ docker compose up -d --build</code></pre>
   <div class="chiffres">
     <div class="chiffre"><strong>0</strong><span data-en="external packages" data-fr="paquets externes" data-de="externe Pakete" data-it="pacchetti esterni">external packages</span></div>
     <div class="chiffre"><strong>1</strong><span data-en="container" data-fr="conteneur" data-de="Container" data-it="contenitore">container</span></div>
-    <div class="chiffre"><strong>32</strong><span data-en="metrics" data-fr="métriques" data-de="Metriken" data-it="metriche">metrics</span></div>
-    <div class="chiffre"><strong>26</strong><span data-en="tests, no network" data-fr="tests, sans réseau" data-de="Tests, ohne Netz" data-it="test, senza rete">tests, no network</span></div>
+    <div class="chiffre"><strong>36</strong><span data-en="metrics" data-fr="métriques" data-de="Metriken" data-it="metriche">metrics</span></div>
+    <div class="chiffre"><strong>29</strong><span data-en="tests, no network" data-fr="tests, sans réseau" data-de="Tests, ohne Netz" data-it="test, senza rete">tests, no network</span></div>
     <div class="chiffre"><strong>MIT</strong><span data-en="license" data-fr="licence" data-de="Lizenz" data-it="licenza">license</span></div>
   </div>
 
