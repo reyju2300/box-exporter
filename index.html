@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>box-exporter — your cable line, measured like a server</title>
+<title>box-exporter — watch your local network</title>
 <meta name="description" content="Prometheus / OpenMetrics exporter for the Sunrise Connect Box 3 cable modem: DOCSIS channels, error counters, event log, LAN hosts. One container, Python standard library only.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="box-exporter">
-<meta property="og:title" content="box-exporter — your cable line, measured like a server">
+<meta property="og:title" content="box-exporter — watch your local network">
 <meta property="og:description" content="DOCSIS channels, error counters, event log, LAN hosts — an unofficial Prometheus / OpenMetrics exporter for the Sunrise Connect Box 3. One container, no dependencies.">
 <meta property="og:url" content="https://reyju2300.github.io/box-exporter/">
 <meta property="og:image" content="https://reyju2300.github.io/box-exporter/og.png">
@@ -99,12 +99,12 @@
     </div>
   </header>
 
-  <h1 data-en="Your cable line, measured like a server"
-      data-fr="Votre ligne câble, mesurée comme un serveur" data-de="Ihre Kabelleitung, gemessen wie ein Server" data-it="La tua linea via cavo, misurata come un server">Your cable line, measured like a server</h1>
+  <h1 data-en="Watch your local network"
+      data-fr="Surveiller votre réseau local" data-de="Ihr lokales Netz überwachen" data-it="Monitorare la tua rete locale">Watch your local network</h1>
 
   <p class="lede"
-     data-en="The Sunrise Connect Box 3 only shows its signal in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware in the Prometheus / OpenMetrics text format — one container, one port, Python standard library only."
-     data-fr="La Sunrise Connect Box 3 ne montre son signal que dans une page web lente, une seule session d'administration à la fois. box-exporter interroge la même API REST que cette page, garde la session ouverte et publie le DOCSIS, le journal, le LAN et le firmware au format texte Prometheus / OpenMetrics — un conteneur, un port, bibliothèque standard de Python uniquement." data-de="Die Sunrise Connect Box 3 zeigt ihr Signal nur auf einer langsamen Webseite, eine einzige Admin-Sitzung auf einmal. box-exporter fragt dieselbe REST-API wie diese Seite ab, hält die Sitzung offen und veröffentlicht DOCSIS, Protokoll, LAN und Firmware im Prometheus-/OpenMetrics-Textformat — ein Container, ein Port, nur die Python-Standardbibliothek." data-it="La Sunrise Connect Box 3 mostra il suo segnale solo in una pagina web lenta, una sola sessione di amministrazione alla volta. box-exporter interroga la stessa API REST di quella pagina, tiene aperta la sessione e pubblica DOCSIS, registro, LAN e firmware nel formato testuale Prometheus / OpenMetrics — un contenitore, una porta, solo la libreria standard di Python.">The Connect Box 3 only shows its signal in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware in the Prometheus / OpenMetrics text format — one container, one port, Python standard library only.</p>
+     data-en="The Sunrise Connect Box 3 only shows its operating data in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware in the Prometheus / OpenMetrics text format — one container, one port, Python standard library only."
+     data-fr="La Sunrise Connect Box 3 ne montre ses données de fonctionnement que dans une page web lente, une seule session d'administration à la fois. box-exporter interroge la même API REST que cette page, garde la session ouverte et publie le DOCSIS, le journal, le LAN et le firmware au format texte Prometheus / OpenMetrics — un conteneur, un port, bibliothèque standard de Python uniquement." data-de="Die Sunrise Connect Box 3 zeigt ihre Betriebsdaten nur auf einer langsamen Webseite, eine einzige Admin-Sitzung auf einmal. box-exporter fragt dieselbe REST-API wie diese Seite ab, hält die Sitzung offen und veröffentlicht DOCSIS, Protokoll, LAN und Firmware im Prometheus-/OpenMetrics-Textformat — ein Container, ein Port, nur die Python-Standardbibliothek." data-it="La Sunrise Connect Box 3 mostra i suoi dati di funzionamento solo in una pagina web lenta, una sola sessione di amministrazione alla volta. box-exporter interroga la stessa API REST di quella pagina, tiene aperta la sessione e pubblica DOCSIS, registro, LAN e firmware nel formato testuale Prometheus / OpenMetrics — un contenitore, una porta, solo la libreria standard di Python.">The Connect Box 3 only shows its operating data in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware in the Prometheus / OpenMetrics text format — one container, one port, Python standard library only.</p>
 
   <div class="actions">
     <a class="btn primary" href="https://github.com/reyju2300/box-exporter"
@@ -123,11 +123,11 @@
          data-alt-it="La pagina di pausa: nessuna pausa in corso, pulsanti per 5, 10, 15 minuti."
          alt="The pause page: no pause running, buttons for 5, 10, 15 minutes.">
     <figcaption
-      data-en="The pause page: one click closes the admin session on the box and frees the web UI for a visit."
-      data-fr="La page de pause&#8239;: un clic ferme la session d'administration sur la box et libère l'interface pour une visite." data-de="Die Pausenseite: ein Klick schließt die Admin-Sitzung auf der Box und gibt die Weboberfläche für einen Besuch frei." data-it="La pagina di pausa: un clic chiude la sessione di amministrazione sulla box e libera l'interfaccia per una visita.">The pause page: one click closes the admin session on the box and frees the web UI for a visit.</figcaption>
+      data-en="The pause page: one click closes the session the exporter holds on the box and frees the web UI for an administrator's visit."
+      data-fr="La page de pause&#8239;: un clic ferme la session que l'exporteur tient ouverte sur la box et libère l'interface pour la visite d'un administrateur." data-de="Die Pausenseite: ein Klick schließt die Sitzung, die der Exporter auf der Box hält, und gibt die Weboberfläche für den Besuch eines Administrators frei." data-it="La pagina di pausa: un clic chiude la sessione che l'exporter tiene aperta sulla box e libera l'interfaccia per la visita di un amministratore.">The pause page: one click closes the session the exporter holds on the box and frees the web UI for an administrator's visit.</figcaption>
   </figure>
 
-  <h2 data-en="What it publishes" data-fr="Ce qu'il publie" data-de="Was er veröffentlicht" data-it="Cosa pubblica"></h2>
+  <h2 data-en="What box-exporter publishes" data-fr="Ce que box-exporter publie" data-de="Was box-exporter veröffentlicht" data-it="Cosa pubblica box-exporter"></h2>
   <div class="points">
     <div class="point">
       <h3 data-en="Every channel, typed" data-fr="Chaque canal, typé" data-de="Jeder Kanal, typisiert" data-it="Ogni canale, tipizzato">Every channel, typed</h3>
