@@ -110,7 +110,7 @@ wird in dB umgerechnet (41,0), damit er in dieselbe Serie wie die QAM-Kanäle pa
    ```
 
    Eine Datei `root:root 600` ist für den Container unlesbar: der Exporter sagt es in seinen Logs
-   ("secret illisible (permissions)"), statt glauben zu machen, es gäbe kein Login.
+   ("secret unreadable (permissions)"), statt glauben zu machen, es gäbe kein Login.
 
 4. Starten:
 

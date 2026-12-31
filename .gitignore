@@ -1,4 +1,4 @@
-# Données locales et secrets : jamais dans le dépôt
+# Local data and secrets: never in the repository
 .env
 secrets/
 data/

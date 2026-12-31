@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 
-# Zéro dépendance : le script n'utilise que la bibliothèque standard, donc pas de pip.
+# No dependency: the script uses only the standard library, so no pip.
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 

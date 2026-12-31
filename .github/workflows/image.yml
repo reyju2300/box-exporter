@@ -1,6 +1,6 @@
 name: image
 
-# À chaque tag de version (v1.2.3), construit l'image et la pousse sur GHCR.
+# On every version tag (v1.2.3), build the image and push it to GHCR.
 on:
   push:
     tags: ["v*"]
@@ -14,9 +14,9 @@ jobs:
       contents: read
       packages: write
     steps:
-      - name: Récupérer le dépôt
+      - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Construire et pousser l'image
+      - name: Build and push the image
         run: |
           set -eu
           IMAGE="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"

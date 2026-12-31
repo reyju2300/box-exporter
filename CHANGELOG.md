@@ -1,19 +1,20 @@
-# Journal des versions
+# Changelog
 
-## 1.2.0 — 31 décembre 2026
+## 1.2.0 — 31 December 2026
 
-Première version publiée.
+First public release.
 
-- Métriques DOCSIS par canal (`power`, `snr`, `rxmer`, `frequency`, erreurs corrigées / non
-  corrigées, verrouillage) avec les étiquettes `channel_type` (sc_qam / ofdm / atdma / ofdma) et
-  `modulation` ; RxMER OFDM ramené en dB.
-- Journal de la box par famille (`box_events`) et par priorité (`box_eventlog_entries`).
-- Appareils du LAN (`box_host_info`, `box_hosts_known`, `box_hosts_connected`), RSSI Wi-Fi
-  (`box_host_rssi_dbm`) et débit de lien (`box_host_speed_bps`).
-- Firmware, uptime, état DOCSIS, mode modem, débits provisionnés, données de login.
-- Pause « visite box » (`/pause`, `/box-pause-ui`), désactivable par `BOX_PAUSE_ENABLE=0` ; page
-  d'état en quatre langues (anglais par défaut, `fr`/`de`/`it` via `BOX_LANGUE`), sélecteur mémorisé.
-- Certificat de la box épinglé (trust-on-first-use), session unique réutilisée, 503 « session
-  occupée » distinct d'un échec de mot de passe, reprise après le hoquet DOCSIS du firmware.
-- `/`, `/metrics`, `/healthz`, `box_exporter_build_info{version}` ; `HEALTHCHECK` dans l'image.
-- 26 tests sans réseau.
+- DOCSIS metrics per channel (`power`, `snr`, `rxmer`, `frequency`, corrected / uncorrected
+  errors, lock state) with the `channel_type` (sc_qam / ofdm / atdma / ofdma) and `modulation`
+  labels; OFDM RxMER converted to dB.
+- Box log by family (`box_events`) and by priority (`box_eventlog_entries`).
+- LAN devices (`box_host_info`, `box_hosts_known`, `box_hosts_connected`), Wi-Fi RSSI
+  (`box_host_rssi_dbm`) and link speed (`box_host_speed_bps`).
+- Firmware, uptime, DOCSIS state, modem mode, provisioned rates, login data.
+- "Visit the box" pause (`/pause`, `/box-pause-ui`), disableable with `BOX_PAUSE_ENABLE=0`;
+  status page in four languages (English by default, `fr` / `de` / `it` through `BOX_LANGUE`),
+  the browser remembers the choice.
+- Box certificate pinned (trust-on-first-use), single session reused, 503 "session busy" kept
+  apart from a wrong password, retry after the firmware's DOCSIS hiccup.
+- `/`, `/metrics`, `/healthz`, `box_exporter_build_info{version}`; `HEALTHCHECK` in the image.
+- 28 tests, no network.

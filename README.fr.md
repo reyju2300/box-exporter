@@ -116,7 +116,7 @@ ramené en dB (41,0) pour tenir dans la même série que les canaux QAM.
    ```
 
    Un fichier `root:root 600` est illisible pour le conteneur : l'exporteur le dit dans ses logs
-   (« secret illisible (permissions) ») au lieu de faire croire qu'il n'y a pas de login.
+   (« secret unreadable (permissions) ») au lieu de faire croire qu'il n'y a pas de login.
 
 4. Démarrer :
 

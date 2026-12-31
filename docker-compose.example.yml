@@ -1,7 +1,7 @@
-# Exemple minimal : à copier en docker-compose.yml et adapter.
+# Minimal example: copy to docker-compose.yml and adapt.
 #   cp docker-compose.example.yml docker-compose.yml
 #   cp .env.example .env
-# Le secret et les variables viennent de fichiers, rien n'est en dur ici.
+# The secret and the variables come from files; nothing is hard-coded here.
 services:
   box-exporter:
     build: .
@@ -9,8 +9,8 @@ services:
     container_name: box-exporter
     restart: unless-stopped
 
-    # Utilisateur non root. Compose monte secrets: file: comme un bind mount : le
-    # fichier secret et ./data doivent appartenir à cet uid (chown 1000:1000).
+    # Non-root user. Compose mounts secrets: file: as a bind mount: the secret file and
+    # ./data must belong to this uid (chown 1000:1000).
     user: "1000:1000"
     read_only: true
     tmpfs:
@@ -28,15 +28,15 @@ services:
       INTERVALLE: ${INTERVALLE:-60}
       BOX_PAUSE_DEFAUT: ${BOX_PAUSE_DEFAUT:-10}
       BOX_PAUSE_MAX: ${BOX_PAUSE_MAX:-15}
-      BOX_PAUSE_ENABLE: ${BOX_PAUSE_ENABLE:-1}   # 0 retire /pause et /box-pause-ui
-      BOX_LANGUE: ${BOX_LANGUE:-en}             # langue par defaut de la page de pause (en/fr/de/it)
+      BOX_PAUSE_ENABLE: ${BOX_PAUSE_ENABLE:-1}   # 0 removes /pause and /box-pause-ui
+      BOX_LANGUE: ${BOX_LANGUE:-en}             # default language of the pause page (en/fr/de/it)
 
     secrets:
       - box_admin
     volumes:
-      - ./data:/data                         # certificat épinglé, sorties de --decouverte
+      - ./data:/data                         # pinned certificate, --decouverte output
 
-    # Facultatif : joindre l'exporteur depuis l'hôte (Prometheus hors Docker).
+    # Optional: reach the exporter from the host (Prometheus outside Docker).
     # ports:
     #   - "127.0.0.1:9706:9706"
 

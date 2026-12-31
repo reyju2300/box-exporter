@@ -115,7 +115,7 @@ it fits in the same series as QAM channels.
    ```
 
    A `root:root 600` file is unreadable for the container: the exporter says so in its logs
-   ("secret illisible (permissions)") instead of making you believe there is no login.
+   ("secret unreadable (permissions)") instead of making you believe there is no login.
 
 4. Start:
 

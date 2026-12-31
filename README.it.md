@@ -109,7 +109,7 @@ riavvio. L'RxMER dei canali OFDM, che il firmware dà in decimi di dB (410), vie
    ```
 
    Un file `root:root 600` è illeggibile per il contenitore: l'exporter lo dice nei suoi log
-   ("secret illisible (permissions)") invece di far credere che non ci sia login.
+   ("secret unreadable (permissions)") invece di far credere che non ci sia login.
 
 4. Avviare:
 
