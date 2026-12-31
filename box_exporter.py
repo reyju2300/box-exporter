@@ -731,7 +731,7 @@ def page_pause(etat):
                     .replace("{b}", "%g" % PAUSE_MAX))
     js = ("const T=" + json.dumps(TEXTES_PAUSE, ensure_ascii=False) + ";"
           "const L=" + json.dumps(LANGUES) + ";const DEFAUT=" + json.dumps(langue) + ";"
-          "function txt(l,c){var t=(T[l]||{})[c];return t===undefined?(T.tr[c]||''):t;}"
+          "function txt(l,c){var t=(T[l]||{})[c];return t===undefined?(T.en[c]||''):t;}"
           "function appliquer(l){if(L.indexOf(l)<0){l='en';}"
           "document.documentElement.lang=l;document.title=txt(l,'titre');"
           "var n=document.querySelectorAll('[data-i18n]');"
