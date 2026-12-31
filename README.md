@@ -1,7 +1,7 @@
-# box-exporter — Connect Box 3 (Prometheus)
+# box-exporter — Sunrise Connect Box 3 (Prometheus)
 
-Exporteur Prometheus pour la **Connect Box 3** (modem câble DOCSIS de Liberty Global, distribué
-notamment par Sunrise, firmware `LG-RDK`).
+Exporteur Prometheus pour la **Sunrise Connect Box 3** (modem câble DOCSIS de Liberty Global,
+firmware `LG-RDK`).
 
 **Zéro dépendance** : bibliothèque standard Python 3 uniquement — pas de `pip`, pas de client
 tiers à suivre. Un service, un port : la page d'accueil `/`, `/metrics`, `/healthz`, et une page de pause.
