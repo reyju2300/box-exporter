@@ -18,3 +18,5 @@ First public release.
   apart from a wrong password, retry after the firmware's DOCSIS hiccup.
 - `/`, `/metrics`, `/healthz`, `box_exporter_build_info{version}`; `HEALTHCHECK` in the image.
 - 28 tests, no network.
+- Runtime image on `python:3.14-slim`, Debian updates applied at build, pip removed from the
+  image (grype triage of 2026-12-31: 21 fixable advisories on 261, none High or Critical).
