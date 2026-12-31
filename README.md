@@ -1,126 +1,129 @@
 # box-exporter — Sunrise Connect Box 3 (Prometheus)
 
-Exporteur Prometheus pour la **Sunrise Connect Box 3** (modem câble DOCSIS de Liberty Global,
+**English** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md)
+
+Prometheus exporter for the **Sunrise Connect Box 3** (Liberty Global DOCSIS cable modem,
 firmware `LG-RDK`).
 
-**Zéro dépendance** : bibliothèque standard Python 3 uniquement — pas de `pip`, pas de client
-tiers à suivre. Un service, un port : la page d'accueil `/`, `/metrics`, `/healthz`, et une page de pause.
+**Zero dependencies**: Python 3 standard library only — no `pip`, no third-party client to
+track. One service, one port: landing page `/`, `/metrics`, `/healthz`, and a pause page.
 
-> **Avertissement.** Projet **non officiel**, sans lien avec l'opérateur ni le fabricant.
-> L'API REST de la box (`/rest/v1/…`) n'est **pas documentée** : routes et formats de réponse
-> ont été relevés sur un modèle précis (voir [Compatibilité](#compatibilité)). Un firmware peut
-> changer les routes, les noms de champs ou les seuils et casser l'exporteur — c'est le risque
-> assumé, pas un bug isolé.
+> **Disclaimer.** **Unofficial** project, with no link to the operator or the manufacturer.
+> The box's REST API (`/rest/v1/…`) is **undocumented**: routes and response formats were
+> measured on one specific model (see [Compatibility](#compatibility)). A firmware update can
+> change routes, field names or thresholds and break the exporter — that is the accepted risk,
+> not an isolated bug.
 
-## Ce qu'il lit
+## What it reads
 
-| Route de la box | Authentification | Contenu |
+| Box route | Authentication | Content |
 |---|---|---|
-| `/rest/v1/cablemodem/downstream` | aucune | canaux descendants : puissance, SNR, RxMER, fréquence, erreurs corrigées/non corrigées, verrouillage |
-| `/rest/v1/cablemodem/upstream` | aucune | canaux montants : puissance, fréquence, timeouts T3/T4, verrouillage |
-| `/rest/v1/cablemodem/serviceflows` | aucune | débits provisionnés par direction |
-| `/rest/v1/cablemodem/eventlog` | aucune | journal (redémarrages, échecs de synchro, connexions GUI) |
-| `/rest/v1/system/modemmode` | aucune | mode modem (bridge) |
-| `/rest/v1/system/info` | **login** | modèle, matériel, firmware |
-| `/rest/v1/cablemodem/state` | **login** | uptime, état DOCSIS, statut du service |
-| `/rest/v1/network/hosts?connectedOnly=true` | **login** | appareils connus / connectés |
-| `/rest/v1/user/login` (GET) | **login** | échecs de connexion contigus, durée de verrouillage |
+| `/rest/v1/cablemodem/downstream` | none | downstream channels: power, SNR, RxMER, frequency, corrected/uncorrected errors, lock state |
+| `/rest/v1/cablemodem/upstream` | none | upstream channels: power, frequency, T3/T4 timeouts, lock state |
+| `/rest/v1/cablemodem/serviceflows` | none | provisioned rates per direction |
+| `/rest/v1/cablemodem/eventlog` | none | event log (restarts, sync failures, GUI logins) |
+| `/rest/v1/system/modemmode` | none | modem mode (bridge) |
+| `/rest/v1/system/info` | **login** | model, hardware, firmware |
+| `/rest/v1/cablemodem/state` | **login** | uptime, DOCSIS state, service status |
+| `/rest/v1/network/hosts?connectedOnly=true` | **login** | known / connected hosts |
+| `/rest/v1/user/login` (GET) | **login** | consecutive login failures, lockout duration |
 
-Sans mot de passe (`BOX_SECRET` absent ou illisible), l'exporteur tourne quand même : les routes
-publiques sortent, les séries privées disparaissent proprement au lieu de casser le scrape.
+Without a password (`BOX_SECRET` missing or unreadable) the exporter still runs: public routes
+are published, private series disappear cleanly instead of breaking the scrape.
 
-## Réponses HTTP de l'exporteur
+## Exporter HTTP responses
 
-| Route | Rôle |
+| Route | Role |
 |---|---|
-| `/` | page d'accueil : version et liens |
-| `/metrics` | exposition Prometheus — relit le dernier relevé gardé en mémoire, ne touche pas la box |
-| `/healthz` | `200 ok` si le dernier relevé date de moins de `3 × INTERVALLE`, sinon `503 stale` |
-| `/pause` | **commutateur** : sans paramètre, bascule pause `BOX_PAUSE_DEFAUT` min ↔ reprise ; `?minutes=N` force la durée (plafond `BOX_PAUSE_MAX`, `N=0` reprend) |
-| `/box-pause-ui` | page d'état de la pause (décompte, boutons 5 / 10 / 15 min, reprise, lien vers la box) |
+| `/` | landing page: version and links |
+| `/metrics` | Prometheus exposition — re-reads the last poll kept in memory, does not touch the box |
+| `/healthz` | `200 ok` if the last poll is younger than `3 × INTERVALLE`, otherwise `503 stale` |
+| `/pause` | **toggle**: with no parameter, switches pause for `BOX_PAUSE_DEFAUT` min ↔ resume; `?minutes=N` forces the duration (ceiling `BOX_PAUSE_MAX`, `N=0` resumes) |
+| `/box-pause-ui` | pause status page (countdown, 5 / 10 / 15 min buttons, resume, link to the box, in four languages) |
 
-La pause **ferme la session d'administration côté box** (`DELETE /rest/v1/user/<userId>/token/<jeton>`)
-puis suspend toute requête authentifiée : l'interface de la box redevient libre pour un humain.
-Les routes publiques continuent (`box_up` reste à 1) et l'exporteur se reconnecte seul à l'échéance.
+The pause **closes the admin session on the box side** (`DELETE /rest/v1/user/<userId>/token/<token>`)
+then suspends every authenticated request: the box UI is free for a human again. Public routes
+keep flowing (`box_up` stays 1) and the exporter reconnects on its own when time is up.
 
-## Variables d'environnement
+![The pause page, in English](captures/pause-ui-en.png)
 
-| Variable | Défaut | Rôle |
+## Environment variables
+
+| Variable | Default | Role |
 |---|---|---|
-| `BOX_URL` | `https://192.168.1.1` | adresse de la box. HTTPS obligatoire en pratique : le mot de passe du login est en POST JSON |
-| `PORT` | `9706` | port d'écoute de l'exporteur |
-| `INTERVALLE` | `60` | période visée entre deux relevés — le sleep vaut `INTERVALLE − durée du relevé`, donc 60 s réelles (un relevé prend 4 à 14 s) |
-| `BOX_SECRET` | `/run/secrets/box_admin` | fichier contenant le mot de passe admin, sur une seule ligne |
-| `DATA` | `/data` | dossier persistant : certificat épinglé (`box-cert.pem`), sorties de `--decouverte` |
-| `BOX_PAUSE_DEFAUT` | `10` | durée de pause par défaut, en minutes |
-| `BOX_PAUSE_MAX` | `15` | plafond de pause, en minutes |
-| `BOX_HTTP_TIMEOUT` | `30` | délai par connexion HTTP entrante (secondes) |
-| `BOX_PAUSE_ENABLE` | `1` | `0` retire `/pause` et `/box-pause-ui` — pour un exporteur exposé sans proxy authentifiant |
-| `BOX_LANGUE` | `en` | langue servie par la page de pause : `en`, `fr`, `de` ou `it` (le sélecteur de la page reste disponible, choix mémorisé par le navigateur) |
+| `BOX_URL` | `https://192.168.1.1` | box address. HTTPS in practice: the login password is sent as a JSON POST |
+| `PORT` | `9706` | exporter listen port |
+| `INTERVALLE` | `60` | target period between two polls — the sleep is `INTERVALLE − poll duration`, so 60 s for real (a poll takes 4 to 14 s) |
+| `BOX_SECRET` | `/run/secrets/box_admin` | file holding the admin password, on one line |
+| `DATA` | `/data` | persistent folder: pinned certificate (`box-cert.pem`), `--decouverte` output |
+| `BOX_PAUSE_DEFAUT` | `10` | default pause duration, in minutes |
+| `BOX_PAUSE_MAX` | `15` | pause ceiling, in minutes |
+| `BOX_HTTP_TIMEOUT` | `30` | timeout per incoming HTTP connection (seconds) |
+| `BOX_PAUSE_ENABLE` | `1` | `0` removes `/pause` and `/box-pause-ui` — for an exporter exposed without an authenticating proxy |
+| `BOX_LANGUE` | `en` | language served by the pause page: `en`, `fr`, `de` or `it` (the page's own selector stays available, the choice is remembered by the browser) |
 
-## Métriques exposées
+## Metrics exposed
 
-- **Disponibilité** : `box_up` (1 si moins de deux routes publiques en échec après reprise),
-  `box_routes_failed` (0 à 5), `box_route_ok{route}`, `box_scrape_duration_seconds`,
+- **Availability**: `box_up` (1 if fewer than two public routes fail after retry),
+  `box_routes_failed` (0 to 5), `box_route_ok{route}`, `box_scrape_duration_seconds`,
   `box_last_scrape_timestamp_seconds`, `box_exporter_build_info{version}`
-- **Descendant** : `box_downstream_{power_dbmv,snr_db,rxmer_db,frequency_hz,corrected_total,uncorrected_total,locked}{channel,channel_type,modulation}`
-- **Montant** : `box_upstream_{power_dbmv,frequency_hz,t3_timeouts_total,t4_timeouts_total,locked}{channel,channel_type,modulation}`
-- **Service flows** : `box_serviceflow_max_bps{direction}`, `box_serviceflow_count{direction}`
-- **Journal** : `box_events{type="reboot|sync_failure|t3_timeout|dhcp_warning|firmware_update|login|autre"}`,
+- **Downstream**: `box_downstream_{power_dbmv,snr_db,rxmer_db,frequency_hz,corrected_total,uncorrected_total,locked}{channel,channel_type,modulation}`
+- **Upstream**: `box_upstream_{power_dbmv,frequency_hz,t3_timeouts_total,t4_timeouts_total,locked}{channel,channel_type,modulation}`
+- **Service flows**: `box_serviceflow_max_bps{direction}`, `box_serviceflow_count{direction}`
+- **Event log**: `box_events{type="reboot|sync_failure|t3_timeout|dhcp_warning|firmware_update|login|autre"}`,
   `box_eventlog_entries{priority="alert|critical|error|warning|notice|autre"}`
-- **Mode** : `box_modem_mode`
-- **Derrière login** : `box_info{model,hardware,firmware}`, `box_uptime_seconds`, `box_operational`,
+- **Mode**: `box_modem_mode`
+- **Behind login**: `box_info{model,hardware,firmware}`, `box_uptime_seconds`, `box_operational`,
   `box_docsis_info{version,service}`, `box_hosts_known`, `box_hosts_connected`,
-  `box_host_info{ip,mac,hostname,interface}` (plafonné à 64 appareils, trié par MAC),
+  `box_host_info{ip,mac,hostname,interface}` (capped at 64 devices, sorted by MAC),
   `box_host_rssi_dbm{mac,band}`, `box_host_speed_bps{mac}`,
   `box_login_failures`, `box_login_lockout_seconds`
-- **Pause** : `box_paused` (1 pendant une pause), `box_pause_remaining_seconds`
+- **Pause**: `box_paused` (1 during a pause), `box_pause_remaining_seconds`
 
-Conventions : le suffixe `_total` est réservé aux compteurs monotones (`box_hosts_known`, pas
-`box_hosts_total`) ; les unités sont en suffixe (`_seconds`, `_hz`, `_bps`, `_db`, `_dbmv`, `_dbm`) ;
-une valeur qui change à chaque relevé n'est jamais une étiquette. `channel_type` (sc_qam / ofdm /
-atdma / ofdma) est l'étiquette sur laquelle filtrer les seuils — jamais un numéro de canal, qui
-change au redémarrage. Le RxMER des canaux OFDM, que le firmware donne en dixièmes de dB (410), est
-ramené en dB (41,0) pour tenir dans la même série que les canaux QAM.
+Conventions: the `_total` suffix is reserved for monotonic counters (`box_hosts_known`, not
+`box_hosts_total`); units are suffixes (`_seconds`, `_hz`, `_bps`, `_db`, `_dbmv`, `_dbm`); a value
+that changes on every poll is never a label. `channel_type` (sc_qam / ofdm / atdma / ofdma) is
+the label to filter thresholds on — never a channel number, which changes on restart. The RxMER of
+OFDM channels, which the firmware gives in tenths of a dB (410), is converted to dB (41.0) so that
+it fits in the same series as QAM channels.
 
 ## Installation
 
-### Avec Docker Compose
+### With Docker Compose
 
-1. Préparer les dossiers et le secret (le mot de passe n'est **jamais** dans l'image ni dans le
-   compose) :
+1. Prepare the folders and the secret (the password is **never** in the image or the compose file):
 
    ```sh
    mkdir -p secrets data
-   printf '%s\n' 'mot-de-passe-admin-de-la-box' > secrets/box_admin
+   printf '%s\n' 'box-admin-password' > secrets/box_admin
    chmod 600 secrets/box_admin
    ```
 
-2. Copier les exemples et ajuster :
+2. Copy the examples and adjust:
 
    ```sh
    cp docker-compose.example.yml docker-compose.yml
    cp .env.example .env
    ```
 
-3. Donner `secrets/box_admin` et `data/` à l'utilisateur du conteneur. Compose monte un
-   `secrets: file:` comme un **bind mount** : le propriétaire et le mode de l'hôte s'appliquent.
-   Avec `user: "1000:1000"` dans le compose :
+3. Give `secrets/box_admin` and `data/` to the container user. Compose mounts a `secrets: file:`
+   as a **bind mount**: the host owner and mode apply. With `user: "1000:1000"` in the compose
+   file:
 
    ```sh
    chown 1000:1000 secrets/box_admin data
    ```
 
-   Un fichier `root:root 600` est illisible pour le conteneur : l'exporteur le dit dans ses logs
-   (« secret illisible (permissions) ») au lieu de faire croire qu'il n'y a pas de login.
+   A `root:root 600` file is unreadable for the container: the exporter says so in its logs
+   ("secret illisible (permissions)") instead of making you believe there is no login.
 
-4. Démarrer :
+4. Start:
 
    ```sh
    docker compose up -d --build
    ```
 
-### Sans Docker
+### Without Docker
 
 ```sh
 BOX_URL=https://192.168.1.1 BOX_SECRET=./secrets/box_admin DATA=./data python3 box_exporter.py
@@ -136,56 +139,56 @@ scrape_configs:
       - targets: ['box-exporter:9706']
 ```
 
-## Modes en ligne de commande
+## Command-line modes
 
 ```sh
-box_exporter.py                 # service : boucle de fond + /metrics, /healthz, /pause
-box_exporter.py --une-passe     # un relevé sur stdout, puis sortie (test, cron)
-box_exporter.py --decouverte    # login + dump JSON des routes candidates dans $DATA/decouverte
+box_exporter.py                 # service: background loop + /metrics, /healthz, /pause
+box_exporter.py --une-passe     # one poll on stdout, then exit (test, cron)
+box_exporter.py --decouverte    # login + JSON dump of candidate routes into $DATA/decouverte
 ```
 
-`--decouverte` masque les secrets et les MAC avant d'écrire : c'est l'outil à lancer sur une box
-d'un autre firmware pour voir quelles routes existent et à quoi ressemblent les réponses.
+`--decouverte` masks secrets and MAC addresses before writing: that is the tool to run on a box
+with another firmware to see which routes exist and what the responses look like.
 
-## Comportement — notes mesurées
+## Behaviour — measured notes
 
-Ce que l'exporteur fait vient de mesures, pas d'hypothèses :
+What the exporter does comes from measurements, not assumptions:
 
-- **Une seule session d'administration à la fois.** Un scrape qui se reconnecterait à chaque
-  passage empêcherait l'interface web de la box de s'ouvrir. L'exporteur garde une session, la
-  réutilise, et ne se reconnecte que sur un `401`.
-- **Verrouillage du compte admin** après des échecs répétés : deux échecs de mot de passe par
-  heure au maximum, puis retrait d'une heure (`bloque_jusqua`).
-- **`503` au login = session occupée par un humain**, pas un mauvais mot de passe : rien n'est
-  compté, l'exporteur retente au relevé suivant. Seul un `401` incrémente le compteur d'échecs.
-- **Lenteur** : un relevé complet prend 4 à 12 s (une route lente par cycle, au hasard) → d'où
-  l'intervalle de 60 s et un `/metrics` qui ne fait que relire la mémoire.
-- **Hoquet DOCSIS** : le sous-système `cablemodem` du firmware se fige 5 à 6 s toutes les ~21 s
-  (TCP 0 s, TLS ~0,05 s ; `/` et `/system/modemmode` jamais affectés). D'où `TIMEOUT = 20 s`, une
-  **seule** reprise tardive après 6,5 s (retenter tout de suite retomberait dans la fenêtre), et
-  `box_up = 1` tant que **moins de deux** routes publiques échouent.
-- **Canaux OFDM** : leurs compteurs d'erreurs et leur puissance ne sont pas comparables aux
-  canaux QAM (milliards d'erreurs « corrigées », puissance à plusieurs centaines de dBmV) —
-  à exclure des seuils d'alerte, par l'étiquette `channel_type`.
-- **Une série par direction** pour les service flows (plusieurs flux coexistent, dont un flux de
-  management) : deux échantillons de mêmes étiquettes font rejeter le scrape entier.
-- **Certificat auto-signé épinglé** (trust-on-first-use) : au premier démarrage, le certificat
-  présenté par la box est retenu dans `$DATA/box-cert.pem`, puis vérifié comme une AC à chaque
-  requête. Sans cet épinglage, un client du LAN pourrait se faire passer pour la box pendant le
-  POST de login et capter le mot de passe admin. Si le certificat change (firmware, box
-  remplacée), les relevés échouent et le log dit de supprimer `$DATA/box-cert.pem` pour
-  ré-accepter.
-- **Échappement Prometheus** des étiquettes (`\`, `\n`, `"`) : un hostname DHCP ne peut pas
-  fabriquer une fausse ligne de métrique. 64 connexions entrantes au plus, timeout 30 s.
+- **A single admin session at a time.** A scrape reconnecting on every pass would prevent the
+  box's web UI from opening. The exporter keeps one session, reuses it, and reconnects only on a
+  `401`.
+- **Admin account lockout** after repeated failures: two wrong passwords per hour at most, then
+  a one-hour back-off (`bloque_jusqua`).
+- **`503` on login = session busy with a human**, not a wrong password: nothing is counted, the
+  exporter retries on the next poll. Only a `401` increments the failure counter.
+- **Slowness**: a full poll takes 4 to 12 s (one slow route per cycle, at random) → hence the
+  60 s interval and a `/metrics` that only re-reads memory.
+- **DOCSIS hiccup**: the firmware's `cablemodem` subsystem freezes for 5 to 6 s about every 21 s
+  (TCP 0 s, TLS ~0.05 s; `/` and `/system/modemmode` never affected). Hence `TIMEOUT = 20 s`, a
+  **single** late retry after 6.5 s (retrying at once would fall back into the window), and
+  `box_up = 1` as long as **fewer than two** public routes fail.
+- **OFDM channels**: their error counters and power are not comparable to QAM channels (billions
+  of "corrected" errors, power at several hundred dBmV) — exclude them from alert thresholds via
+  the `channel_type` label.
+- **One series per direction** for service flows (several flows coexist, including a management
+  flow): two samples with the same labels make Prometheus reject the whole scrape.
+- **Pinned self-signed certificate** (trust-on-first-use): on first start, the certificate
+  presented by the box is kept in `$DATA/box-cert.pem`, then verified as a CA on every request.
+  Without that pin, a LAN client could impersonate the box during the login POST and capture the
+  admin password. If the certificate changes (firmware, box replaced), polls fail and the log says
+  to delete `$DATA/box-cert.pem` to accept the new one.
+- **Prometheus escaping** of labels (`\`, `\n`, `"`): a DHCP hostname cannot forge a metric line.
+  At most 64 incoming connections, 30 s timeout.
 
-## Sécurité et exposition
+## Security and exposure
 
-- `/metrics` contient les **IP, MAC et hostnames du LAN** (`box_host_info`) : ne l'expose pas sur
-  Internet. Place l'exporteur dans un réseau dédié ou derrière un proxy authentifiant.
-- `/pause` et `/box-pause-ui` ne sont **pas authentifiés** : n'importe qui pouvant les joindre
-  peut suspendre la collecte jusqu'à `BOX_PAUSE_MAX` minutes. À protéger (reverse proxy) si
-  l'exporteur n'est pas sur un réseau de confiance, ou à retirer avec `BOX_PAUSE_ENABLE=0`.
-- Le mot de passe transite en HTTPS vers la box ; l'exporteur ne l'écrit jamais dans ses logs.
+- `/metrics` contains the **LAN inventory** (IPs, MACs, hostnames via `box_host_info`): do not
+  expose it to the Internet. Put the exporter on a dedicated network or behind an authenticating
+  proxy.
+- `/pause` and `/box-pause-ui` are **not authenticated**: anyone who can reach them can suspend
+  collection for up to `BOX_PAUSE_MAX` minutes. Protect them (reverse proxy) if the exporter is
+  not on a trusted network, or remove them with `BOX_PAUSE_ENABLE=0`.
+- The password travels over HTTPS to the box; the exporter never writes it to its logs.
 
 ## Tests
 
@@ -193,31 +196,31 @@ Ce que l'exporteur fait vient de mesures, pas d'hypothèses :
 python3 tests/test_box_exporter.py
 ```
 
-26 tests, sans réseau (la box est remplacée par des réponses figées) : absence de série
-dupliquée, maximum par direction, tri des canaux, type de canal et normalisation du RxMER,
-familles et priorités d'événements, hôtes (tri par MAC, RSSI, débit de lien), box injoignable,
-login absent, `401` sans reprise, hoquet DOCSIS, seuil de deux routes, partie privée, échappement
-des étiquettes, masquage de `--decouverte`, pause (jeton lâché, borne, commutateur, page d'état,
-`DELETE` réel de la session), `503` vs `401`, page d'accueil, pause désactivable.
+28 tests, no network (the box is replaced by frozen responses): no duplicate series, maximum per
+direction, channel ordering, channel type and RxMER normalisation, event families and priorities,
+hosts (MAC ordering, RSSI, link speed), unreachable box, missing login, `401` without retry, DOCSIS
+hiccup, two-route threshold, private part, label escaping, `--decouverte` masking, pause (token
+released, bound, toggle, status page, real session `DELETE`), `503` vs `401`, landing page,
+disableable pause, four page languages.
 
-## Compatibilité
+## Compatibility
 
-Relevé et testé sur :
+Measured and tested on:
 
-| Modèle | Firmware | Date |
+| Model | Firmware | Date |
 |---|---|---|
-| `F3896LG` | `LG-RDK_14.12.3-2603.5` | décembre 2026 |
+| `F3896LG` | `LG-RDK_14.12.3-2603.5` | December 2026 |
 
-Un autre firmware, un autre modèle : ouvre une issue avec la sortie de `--decouverte` (elle est
-déjà masquée) pour l'ajouter ici.
+Another firmware, another model: open an issue with the output of `--decouverte` (already masked)
+to add it here.
 
-## Contribuer
+## Contributing
 
-- Un autre firmware ou une autre box : ouvre une issue avec la sortie de `--decouverte` (déjà
-  masquée) et le modèle exact.
-- Une correction : `python3 tests/test_box_exporter.py` doit rester vert, et un comportement
-  nouveau vient avec son test. Le code reste sans dépendance externe (bibliothèque standard).
+- Another firmware or another box: open an issue with the output of `--decouverte` (already
+  masked) and the exact model.
+- A fix: `python3 tests/test_box_exporter.py` must stay green, and any new behaviour comes with
+  its test. The code stays free of external dependencies (standard library).
 
-## Licence
+## License
 
 [MIT](LICENSE).

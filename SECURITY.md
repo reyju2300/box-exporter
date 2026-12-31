@@ -1,22 +1,24 @@
-# Sécurité
+# Security
 
-## Signaler une vulnérabilité
+[English](SECURITY.md) · [Français](SECURITY.fr.md) · [Deutsch](SECURITY.de.md) · [Italiano](SECURITY.it.md)
 
-N'ouvre pas d'issue publique. Utilise le formulaire **« Report a vulnerability »** de l'onglet
-*Security* de ce dépôt (GitHub Private Vulnerability Reporting) : le rapport reste privé et
-devient une discussion.
+## Reporting a vulnerability
 
-Merci d'inclure : la version du firmware de la box, le modèle, la commande ou la requête qui
-reproduit, et ce que tu observes.
+Do not open a public issue. Use the **"Report a vulnerability"** button on the *Security* tab of
+this repository (GitHub Private Vulnerability Reporting): the report stays private and becomes a
+discussion.
 
-## Périmètre
+Please include: the box firmware version, the model, the command or request that reproduces it,
+and what you observe.
 
-Ce dépôt ne contient que l'exporteur. Les vulnérabilités du firmware de la Sunrise Connect Box 3
-elle-même ne sont pas du ressort du projet ; signalement à l'opérateur ou au fabricant.
+## Scope
 
-## Bonnes pratiques d'exploitation
+This repository contains the exporter only. Vulnerabilities in the Sunrise Connect Box 3 firmware
+itself are outside the project's remit; report them to the operator or the manufacturer.
 
-- `/metrics` expose l'inventaire du LAN (IP, MAC, hostnames) : ne l'expose pas sur Internet.
-- `/pause` et `/box-pause-ui` ne sont pas authentifiés : protège-les par un proxy si
-  l'exporteur n'est pas sur un réseau de confiance.
-- Le fichier du mot de passe admin doit être lisible de l'exporteur seul (`chmod 600`).
+## Operational best practices
+
+- `/metrics` exposes the LAN inventory (IPs, MACs, hostnames): do not expose it to the Internet.
+- `/pause` and `/box-pause-ui` are not authenticated: protect them with a proxy if the exporter is
+  not on a trusted network.
+- The admin password file must be readable by the exporter only (`chmod 600`).
