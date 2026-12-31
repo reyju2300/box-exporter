@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prometheus exporter for Liberty Global cable boxes (Sunrise Connect Box 3, firmware LG-RDK).
+"""Metrics exporter (Prometheus / OpenMetrics text format) for Liberty Global cable boxes (Sunrise Connect Box 3, firmware LG-RDK).
 
 Unofficial project: the box's REST API is undocumented and may change with any firmware.
 Modes: (default) background loop + /metrics and /healthz on $PORT; --une-passe (one poll on
@@ -795,7 +795,7 @@ def make_server(state):
             if self.path in ("/", "/index.html"):
                 body = ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
                         "<title>box-exporter</title></head><body><h1>box-exporter %s</h1><ul>"
-                        "<li><a href=\"/metrics\">/metrics</a> — Prometheus metrics</li>"
+                        "<li><a href=\"/metrics\">/metrics</a> — Prometheus / OpenMetrics metrics</li>"
                         "<li><a href=\"/healthz\">/healthz</a> — 200 if the last poll is younger "
                         "than three intervals</li></ul></body></html>\n" % VERSION).encode()
                 self.send_response(200)
@@ -899,7 +899,7 @@ def install_cleanup(box):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Prometheus exporter for the Sunrise Connect Box 3")
+    p = argparse.ArgumentParser(description="Metrics exporter for the Sunrise Connect Box 3 (Prometheus / OpenMetrics text format)")
     p.add_argument("--une-passe", action="store_true", help="one poll on stdout, then exit")
     p.add_argument("--decouverte", action="store_true", help="JSON dump of the candidate routes")
     a = p.parse_args()

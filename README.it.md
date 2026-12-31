@@ -1,9 +1,14 @@
-# box-exporter — Sunrise Connect Box 3 (Prometheus)
+# box-exporter — Sunrise Connect Box 3 (Prometheus / OpenMetrics)
 
 [English](README.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Italiano**
 
-Exporter Prometheus per la **Sunrise Connect Box 3** (modem via cavo DOCSIS di Liberty Global,
-firmware `LG-RDK`).
+Exporter di metriche per la **Sunrise Connect Box 3** (modem via cavo DOCSIS di Liberty Global,
+firmware `LG-RDK`). Pubblica il **formato testuale Prometheus** (`0.0.4`) — lo standard de
+facto dei punti metriche, la cui specifica continua come **OpenMetrics** (1.0, oggi mantenuta
+nel progetto Prometheus): `/metrics` si legge così com'è con **qualsiasi collector
+compatibile** — Prometheus, VictoriaMetrics, Grafana Alloy / Mimir, OpenTelemetry Collector
+(receiver `prometheus`), Vector, Telegraf, l'agente Datadog… Nulla nell'exporter è legato a
+uno di essi.
 
 **Zero dipendenze**: solo la libreria standard di Python 3 — niente `pip`, nessun client di terzi
 da seguire. Un servizio, una porta: pagina iniziale `/`, `/metrics`, `/healthz` e una pagina di
@@ -37,7 +42,7 @@ escono, le serie private scompaiono in modo pulito invece di rompere lo scrape.
 | Rotta | Ruolo |
 |---|---|
 | `/` | pagina iniziale: versione e link |
-| `/metrics` | esposizione Prometheus — rilegge l'ultimo rilevamento tenuto in memoria, non tocca la box |
+| `/metrics` | esposizione testuale Prometheus / OpenMetrics — rilegge l'ultimo rilevamento tenuto in memoria, non tocca la box |
 | `/healthz` | `200 ok` se l'ultimo rilevamento ha meno di `3 × INTERVALLE`, altrimenti `503 stale` |
 | `/pause` | **interruttore**: senza parametro alterna pausa `BOX_PAUSE_DEFAUT` min ↔ ripresa; `?minutes=N` impone la durata (massimo `BOX_PAUSE_MAX`, `N=0` riprende) |
 | `/box-pause-ui` | pagina di stato della pausa (conto alla rovescia, pulsanti 5 / 10 / 15 min, ripresa, link alla box, in quattro lingue) |
@@ -126,7 +131,7 @@ L'esempio Compose qui sotto la usa; sostituisci `image:` con `build: .` per cost
 BOX_URL=https://192.168.1.1 BOX_SECRET=./secrets/box_admin DATA=./data python3 box_exporter.py
 ```
 
-### Prometheus
+### Prometheus e altri collector compatibili
 
 ```yaml
 scrape_configs:
@@ -135,6 +140,10 @@ scrape_configs:
     static_configs:
       - targets: ['box-exporter:9706']
 ```
+
+Lo stesso endpoint funziona così com'è da VictoriaMetrics (`vmagent`), Grafana Alloy
+(`prometheus.scrape`), l'OpenTelemetry Collector (receiver `prometheus`) o qualsiasi altro
+collector che legge il formato: conta solo l'indirizzo `box-exporter:9706`.
 
 ## Modalità a riga di comando
 

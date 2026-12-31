@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Docs: `/metrics` is described as serving the Prometheus text exposition format (the de-facto
+  standard, carried on as OpenMetrics) and as readable by any compatible collector —
+  Prometheus, VictoriaMetrics, Grafana Alloy / Mimir, OpenTelemetry Collector, Vector,
+  Telegraf, the Datadog agent. README in four languages, module docstring, `--help` and the
+  landing-page link; no behaviour change.
+
 ## 1.2.0 — 31 December 2026
 
 First public release.
