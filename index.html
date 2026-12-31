@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>box-exporter — your cable line, measured like a server</title>
-<meta name="description" content="Prometheus exporter for the Sunrise Connect Box 3 cable modem: DOCSIS channels, error counters, event log, LAN hosts. One container, Python standard library only.">
+<meta name="description" content="Prometheus / OpenMetrics exporter for the Sunrise Connect Box 3 cable modem: DOCSIS channels, error counters, event log, LAN hosts. One container, Python standard library only.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="box-exporter">
 <meta property="og:title" content="box-exporter — your cable line, measured like a server">
-<meta property="og:description" content="DOCSIS channels, error counters, event log, LAN hosts — an unofficial Prometheus exporter for the Sunrise Connect Box 3. One container, no dependencies.">
+<meta property="og:description" content="DOCSIS channels, error counters, event log, LAN hosts — an unofficial Prometheus / OpenMetrics exporter for the Sunrise Connect Box 3. One container, no dependencies.">
 <meta property="og:url" content="https://reyju2300.github.io/box-exporter/">
 <meta property="og:image" content="https://reyju2300.github.io/box-exporter/og.png">
 <meta property="og:image:type" content="image/png">
@@ -103,8 +103,8 @@
       data-fr="Votre ligne câble, mesurée comme un serveur" data-de="Ihre Kabelleitung, gemessen wie ein Server" data-it="La tua linea via cavo, misurata come un server">Your cable line, measured like a server</h1>
 
   <p class="lede"
-     data-en="The Sunrise Connect Box 3 only shows its signal in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware to Prometheus — one container, one port, Python standard library only."
-     data-fr="La Sunrise Connect Box 3 ne montre son signal que dans une page web lente, une seule session d'administration à la fois. box-exporter interroge la même API REST que cette page, garde la session ouverte et publie le DOCSIS, le journal, le LAN et le firmware dans Prometheus — un conteneur, un port, bibliothèque standard de Python uniquement." data-de="Die Sunrise Connect Box 3 zeigt ihr Signal nur auf einer langsamen Webseite, eine einzige Admin-Sitzung auf einmal. box-exporter fragt dieselbe REST-API wie diese Seite ab, hält die Sitzung offen und veröffentlicht DOCSIS, Protokoll, LAN und Firmware in Prometheus — ein Container, ein Port, nur die Python-Standardbibliothek." data-it="La Sunrise Connect Box 3 mostra il suo segnale solo in una pagina web lenta, una sola sessione di amministrazione alla volta. box-exporter interroga la stessa API REST di quella pagina, tiene aperta la sessione e pubblica DOCSIS, registro, LAN e firmware in Prometheus — un contenitore, una porta, solo la libreria standard di Python.">The Connect Box 3 only shows its signal in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware to Prometheus — one container, one port, Python standard library only.</p>
+     data-en="The Sunrise Connect Box 3 only shows its signal in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware in the Prometheus / OpenMetrics text format — one container, one port, Python standard library only."
+     data-fr="La Sunrise Connect Box 3 ne montre son signal que dans une page web lente, une seule session d'administration à la fois. box-exporter interroge la même API REST que cette page, garde la session ouverte et publie le DOCSIS, le journal, le LAN et le firmware au format texte Prometheus / OpenMetrics — un conteneur, un port, bibliothèque standard de Python uniquement." data-de="Die Sunrise Connect Box 3 zeigt ihr Signal nur auf einer langsamen Webseite, eine einzige Admin-Sitzung auf einmal. box-exporter fragt dieselbe REST-API wie diese Seite ab, hält die Sitzung offen und veröffentlicht DOCSIS, Protokoll, LAN und Firmware im Prometheus-/OpenMetrics-Textformat — ein Container, ein Port, nur die Python-Standardbibliothek." data-it="La Sunrise Connect Box 3 mostra il suo segnale solo in una pagina web lenta, una sola sessione di amministrazione alla volta. box-exporter interroga la stessa API REST di quella pagina, tiene aperta la sessione e pubblica DOCSIS, registro, LAN e firmware nel formato testuale Prometheus / OpenMetrics — un contenitore, una porta, solo la libreria standard di Python.">The Connect Box 3 only shows its signal in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware in the Prometheus / OpenMetrics text format — one container, one port, Python standard library only.</p>
 
   <div class="actions">
     <a class="btn primary" href="https://github.com/reyju2300/box-exporter"
@@ -197,6 +197,11 @@ docker compose up -d</code></pre>
     scrape_interval: 60s
     static_configs:
       - targets: ['box-exporter:9706']</code></pre>
+  <p class="intro"
+     data-en="/metrics serves the Prometheus text exposition format — the de-facto standard, carried on as OpenMetrics — so any compatible collector reads it as is: VictoriaMetrics, Grafana Alloy, OpenTelemetry Collector, Vector, Telegraf… only the address box-exporter:9706 matters."
+     data-fr="/metrics publie le format texte d'exposition Prometheus — le standard de fait, poursuivi sous le nom OpenMetrics : tout collecteur compatible le lit tel quel (VictoriaMetrics, Grafana Alloy, OpenTelemetry Collector, Vector, Telegraf…), seule l'adresse box-exporter:9706 compte."
+     data-de="/metrics liefert das Prometheus-Textformat — der De-facto-Standard, fortgeführt als OpenMetrics: jeder kompatible Collector liest es unverändert (VictoriaMetrics, Grafana Alloy, OpenTelemetry Collector, Vector, Telegraf…), nur die Adresse box-exporter:9706 zählt."
+     data-it="/metrics pubblica il formato testuale Prometheus — lo standard de facto, proseguito come OpenMetrics: qualsiasi collector compatibile lo legge così com'è (VictoriaMetrics, Grafana Alloy, OpenTelemetry Collector, Vector, Telegraf…), conta solo l'indirizzo box-exporter:9706.">/metrics serves the Prometheus text exposition format — the de-facto standard, carried on as OpenMetrics — so any compatible collector reads it as is: VictoriaMetrics, Grafana Alloy, OpenTelemetry Collector, Vector, Telegraf… only the address box-exporter:9706 matters.</p>
 
   <h2 data-en="Compatibility" data-fr="Compatibilité" data-de="Kompatibilität" data-it="Compatibilità"></h2>
   <table>

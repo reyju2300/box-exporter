@@ -1,5 +1,12 @@
 # Journal des versions
 
+## Non publié
+
+- Documentation : `/metrics` présenté comme le format texte d'exposition Prometheus — le
+  standard de fait, poursuivi sous le nom OpenMetrics — lisible tel quel par tout
+  collecteur compatible (Prometheus, VictoriaMetrics, Grafana Alloy, OpenTelemetry
+  Collector, Vector, Telegraf…).
+
 ## 1.2.0 — 31 décembre 2026
 
 Première version publiée.
