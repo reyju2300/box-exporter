@@ -46,6 +46,12 @@ PAUSE_MAX = float(os.environ.get("BOX_PAUSE_MAX", "15"))
 # Pause visite : active par défaut (seul moyen de libérer la session d'administration de la box).
 # BOX_PAUSE_ENABLE=0 retire /pause et /box-pause-ui — pour qui expose l'exporteur sans proxy.
 PAUSE_ACTIF = os.environ.get("BOX_PAUSE_ENABLE", "1").strip().lower() not in ("0", "false", "no", "off")
+# Langue par défaut de la page de pause (en / fr / de / it), réglée par BOX_LANGUE dans le compose ;
+# le sélecteur de la page reste disponible par-dessus et son choix est mémorisé par le navigateur.
+LANGUES = ("en", "fr", "de", "it")
+LANGUE_DEFAUT = os.environ.get("BOX_LANGUE", "en").strip().lower()
+if LANGUE_DEFAUT not in LANGUES:
+    LANGUE_DEFAUT = "en"
 # Jitter au démarrage : deux exporteurs redémarrés ensemble ne tapent pas la box à la même seconde.
 JITTER = 5.0
 
@@ -592,55 +598,183 @@ class LimitedServer(ThreadingHTTPServer):
                 self._conns -= 1
 
 
+# Page de pause en quatre langues : anglais par défaut, puis français, allemand, italien — les
+# quatre langues d'usage en Suisse. Le serveur rend l'anglais (lisible sans JavaScript) et la
+# page bascule côté navigateur ; le choix est mémorisé dans le stockage local.
+TEXTES_PAUSE = {
+    "en": {
+        "titre": "Box pause",
+        "active": "Pause active —",
+        "aucune": "No pause running",
+        "reprendre": "Resume now",
+        "relancer": "Restart {n} min",
+        "pauser": "Pause {n} min",
+        "defaut": "Default pause: {a} min (BOX_PAUSE_DEFAUT), ceiling {b} min (BOX_PAUSE_MAX). "
+                  "Each button picks its own duration.",
+        "conn_ok": "Exporter connected to the box — last successful poll at {t}.",
+        "conn_seul": "Exporter connected to the box.",
+        "conn_attente": "Exporter not reconnected yet (box session busy?) — new try on each poll (60 s).",
+        "conn_pause": "The exporter does not contact the box during the pause. At the end it "
+                      "reconnects on the next poll (60 s at most).",
+        "ouvrir": "Open the box",
+        "fermer": "Close this page",
+        "rappel": "— the box accepts only one admin session: pause the exporter before opening it.",
+    },
+    "fr": {
+        "titre": "Pause box",
+        "active": "Pause active —",
+        "aucune": "Aucune pause en cours",
+        "reprendre": "Reprendre maintenant",
+        "relancer": "Relancer {n} min",
+        "pauser": "Pause {n} min",
+        "defaut": "Pause par défaut : {a} min (variable BOX_PAUSE_DEFAUT), plafond {b} min "
+                  "(BOX_PAUSE_MAX). Chaque bouton choisit sa durée.",
+        "conn_ok": "Exporteur connecté à la box — dernier relevé réussi à {t}.",
+        "conn_seul": "Exporteur connecté à la box.",
+        "conn_attente": "Exporteur pas encore reconnecté (session box occupée ?) — "
+                        "nouvel essai à chaque relevé (60 s).",
+        "conn_pause": "L'exporteur ne contacte pas la box pendant la pause. À la fin, il se "
+                      "reconnecte au relevé suivant (60 s au plus).",
+        "ouvrir": "Ouvrir la box",
+        "fermer": "Fermer la page",
+        "rappel": "— la box n'accepte qu'une session d'administration : mets l'exporteur en pause "
+                  "avant de l'ouvrir.",
+    },
+    "de": {
+        "titre": "Box-Pause",
+        "active": "Pause aktiv —",
+        "aucune": "Keine Pause aktiv",
+        "reprendre": "Jetzt fortsetzen",
+        "relancer": "Nochmals {n} Min.",
+        "pauser": "Pause {n} Min.",
+        "defaut": "Standardpause: {a} Min. (BOX_PAUSE_DEFAUT), Maximum {b} Min. (BOX_PAUSE_MAX). "
+                  "Jede Schaltfläche wählt ihre Dauer.",
+        "conn_ok": "Exporter mit der Box verbunden — letzte erfolgreiche Abfrage um {t}.",
+        "conn_seul": "Exporter mit der Box verbunden.",
+        "conn_attente": "Exporter noch nicht wieder verbunden (Box-Sitzung belegt?) — neuer "
+                        "Versuch bei jeder Abfrage (60 s).",
+        "conn_pause": "Der Exporter kontaktiert die Box während der Pause nicht. Danach verbindet "
+                      "er sich bei der nächsten Abfrage wieder (höchstens 60 s).",
+        "ouvrir": "Box öffnen",
+        "fermer": "Diese Seite schließen",
+        "rappel": "— die Box erlaubt nur eine Admin-Sitzung: pausiere den Exporter, bevor du sie "
+                  "öffnest.",
+    },
+    "it": {
+        "titre": "Pausa box",
+        "active": "Pausa attiva —",
+        "aucune": "Nessuna pausa in corso",
+        "reprendre": "Riprendi subito",
+        "relancer": "Riavvia {n} min",
+        "pauser": "Pausa {n} min",
+        "defaut": "Pausa predefinita: {a} min (BOX_PAUSE_DEFAUT), massimo {b} min (BOX_PAUSE_MAX). "
+                  "Ogni pulsante sceglie la sua durata.",
+        "conn_ok": "Exporter connesso alla box — ultimo rilevamento riuscito alle {t}.",
+        "conn_seul": "Exporter connesso alla box.",
+        "conn_attente": "Exporter non ancora riconnesso (sessione box occupata?) — nuovo tentativo "
+                        "a ogni rilevamento (60 s).",
+        "conn_pause": "L'exporter non contatta la box durante la pausa. Alla fine si riconnette al "
+                      "rilevamento successivo (60 s al massimo).",
+        "ouvrir": "Apri la box",
+        "fermer": "Chiudi questa pagina",
+        "rappel": "— la box accetta una sola sessione di amministrazione: metti l'exporter in "
+                  "pausa prima di aprirla.",
+    },
+}
+
+
 def page_pause(etat):
-    """Page « Pause box » (lien de navigation du Dashy admin → /box-pause-ui).
+    """Page « Pause box » (lien de navigation du Dashy admin → /box-pause-ui), en quatre langues.
     Montre l'état de la pause avec son décompte (calculé par le navigateur, aucune requête
     périodique), l'état de la connexion de l'exporteur à la box, et les boutons : durées de
     pause (5 / 10 / 15 min, la valeur par défaut est réglable par BOX_PAUSE_DEFAUT) ou
     reprise immédiate. Un rechargement unique à l'échéance du compte à rebours."""
+    langue = LANGUE_DEFAUT
+    tr = TEXTES_PAUSE[langue]
     reste = max(0.0, etat.pause_jusqua - time.time())
     fin = etat.pause_jusqua if reste > 0 else 0.0
     en_pause = reste > 0.0
     if en_pause:
-        ligne_etat = '<p class="etat actif">Pause active — <span id="reste">' \
-                     + "%d:%02d" % divmod(int(round(reste)), 60) + "</span></p>"
+        ligne_etat = ('<p class="etat actif"><span data-i18n="active">' + tr["active"]
+                      + '</span> <span id="reste">'
+                      + "%d:%02d" % divmod(int(round(reste)), 60) + "</span></p>")
         texte_form = ('<form method="get" action="/pause">'
-                      '<button class="reprend" name="minutes" value="0">Reprendre maintenant</button>'
-                      '<button name="minutes" value="%g">Relancer %g min</button></form>'
-                      % (PAUSE_DEFAUT, PAUSE_DEFAUT))
+                      '<button class="reprend" name="minutes" value="0" data-i18n="reprendre">'
+                      + tr["reprendre"] + '</button>'
+                      '<button name="minutes" value="%g" data-i18n="relancer" data-n="%g">'
+                      % (PAUSE_DEFAUT, PAUSE_DEFAUT)
+                      + tr["relancer"].replace("{n}", "%g" % PAUSE_DEFAUT)
+                      + "</button></form>")
     else:
-        ligne_etat = '<p class="etat">Aucune pause en cours</p>'
+        ligne_etat = ('<p class="etat"><span data-i18n="aucune">' + tr["aucune"] + "</span></p>")
         durees = sorted({PAUSE_DEFAUT, min(5.0, PAUSE_MAX), PAUSE_MAX})
         boutons = "".join(
-            '<button%s name="minutes" value="%g">Pause %g min</button>'
+            '<button%s name="minutes" value="%g" data-i18n="pauser" data-n="%g">'
             % (' class="principal"' if d == PAUSE_DEFAUT else "", d, d)
+            + tr["pauser"].replace("{n}", "%g" % d)
+            + "</button>"
             for d in durees)
         texte_form = '<form method="get" action="/pause">' + boutons + "</form>"
     if en_pause:
-        connexion = ("L'exporteur ne contacte pas la box pendant la pause. À la fin, "
-                     "il se reconnecte au relevé suivant (60 s au plus).")
+        cle_conn, quand = "conn_pause", None
     elif getattr(etat.box, "jeton", None):
-        quand = (" — dernier relevé réussi à %s"
-                 % time.strftime("%H:%M:%S", time.localtime(etat.dernier_ok))
-                 if getattr(etat, "dernier_ok", 0) else "")
-        connexion = "Exporteur connecté à la box" + quand + "."
+        if getattr(etat, "dernier_ok", 0):
+            cle_conn = "conn_ok"
+            quand = time.strftime("%H:%M:%S", time.localtime(etat.dernier_ok))
+        else:
+            cle_conn, quand = "conn_seul", None
     else:
-        connexion = ("Exporteur pas encore reconnecté (session box occupée ?) — "
-                     "nouvel essai à chaque relevé (60 s).")
-    js = ("const fin=" + repr(round(fin, 1)) + ";"
+        cle_conn, quand = "conn_attente", None
+    texte_conn = tr[cle_conn].replace("{t}", quand or "")
+    attrs_conn = ' data-t="%s"' % quand if quand else ""
+    defaut_texte = (tr["defaut"].replace("{a}", "%g" % PAUSE_DEFAUT)
+                    .replace("{b}", "%g" % PAUSE_MAX))
+    js = ("const T=" + json.dumps(TEXTES_PAUSE, ensure_ascii=False) + ";"
+          "const L=" + json.dumps(LANGUES) + ";const DEFAUT=" + json.dumps(langue) + ";"
+          "function txt(l,c){var t=(T[l]||{})[c];return t===undefined?(T.tr[c]||''):t;}"
+          "function appliquer(l){if(L.indexOf(l)<0){l='en';}"
+          "document.documentElement.lang=l;document.title=txt(l,'titre');"
+          "var n=document.querySelectorAll('[data-i18n]');"
+          "for(var i=0;i<n.length;i++){var e=n[i],s=txt(l,e.getAttribute('data-i18n'));"
+          "if(e.getAttribute('data-t')!==null){s=s.replace('{t}',e.getAttribute('data-t'));}"
+          "if(e.getAttribute('data-n')!==null){s=s.replace('{n}',e.getAttribute('data-n'));}"
+          "if(e.getAttribute('data-a')!==null){s=s.replace('{a}',e.getAttribute('data-a'));}"
+          "if(e.getAttribute('data-b')!==null){s=s.replace('{b}',e.getAttribute('data-b'));}"
+          "e.textContent=s;}"
+          "var b=document.querySelectorAll('.langues button');"
+          "for(var j=0;j<b.length;j++){b[j].setAttribute('aria-pressed',"
+          "String(b[j].getAttribute('data-langue')===l));}"
+          "try{localStorage.setItem('box-pause-langue',l);}catch(e){}}"
+          "var bs=document.querySelectorAll('.langues button');"
+          "for(var k=0;k<bs.length;k++){bs[k].addEventListener('click',function(){"
+          "appliquer(this.getAttribute('data-langue'));});}"
+          "var choisi=null;try{choisi=localStorage.getItem('box-pause-langue');}catch(e){}"
+          "appliquer(choisi||DEFAUT);"
+          "const fin=" + repr(round(fin, 1)) + ";"
           "function maj(){if(fin<=0){return;}"
+          "const el=document.getElementById('reste');if(!el){return;}"
           "const r=Math.max(0,Math.round(fin-Date.now()/1000));"
           "if(r<=0){location.reload();return;}"
           "const m=Math.floor(r/60),s=r%60;"
-          "document.getElementById('reste').textContent=m+':'+String(s).padStart(2,'0');}"
+          "el.textContent=m+':'+String(s).padStart(2,'0');}"
           "maj();if(fin>0)setInterval(maj,1000);")
-    return ("<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\">"
+    langues_html = "".join(
+        '<button type="button" data-langue="%s" aria-pressed="%s">%s</button>'
+        % (l, "true" if l == langue else "false", l.upper()) for l in LANGUES)
+    return ("<!doctype html><html lang=\"" + langue + "\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            "<title>Pause box</title><style>"
+            "<title>Box pause</title><style>"
             ":root{color-scheme:dark}"
             "body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#0a0f13;color:#cfd6dc}"
             "main{max-width:34rem;margin:0 auto;padding:2rem 1rem}"
-            "h1{font-size:1.3rem;margin:0 0 1rem;color:#eaf1f5}"
+            ".tete{display:flex;justify-content:space-between;align-items:center;gap:1rem;"
+            "margin:0 0 1rem}"
+            "h1{font-size:1.3rem;margin:0;color:#eaf1f5}"
+            ".langues{display:flex;gap:4px}"
+            ".langues button{border:1px solid transparent;background:none;color:#94a7b3;"
+            "font-size:12px;padding:3px 7px;border-radius:6px;cursor:pointer}"
+            ".langues button[aria-pressed=\"true\"]{color:#eaf1f5;"
+            "border-color:rgba(255,255,255,.14)}"
             ".carte{background:#131a1f;border:1px solid rgba(255,255,255,.06);border-radius:10px;"
             "padding:1rem 1.1rem;margin-bottom:1rem}"
             ".etat{font-size:1.15rem;margin:0 0 .35rem;font-weight:600}"
@@ -653,18 +787,20 @@ def page_pause(etat):
             "button.principal{border-color:#00b0b9;color:#00b0b9}"
             "button.reprend{background:#00b0b9;border-color:#00b0b9;color:#06121a}"
             "a{color:#00b0b9}"
-            "</style></head><body><main><h1>Pause box</h1>"
-            "<div class=\"carte\">" + ligne_etat
-            + '<p class="secondaire" id="lien">' + connexion + "</p></div>"
-            + texte_form +
-            '<p class="secondaire">Pause par défaut : ' + ("%g" % PAUSE_DEFAUT)
-            + " min (variable BOX_PAUSE_DEFAUT), plafond " + ("%g" % PAUSE_MAX)
-            + " min. Chaque bouton choisit sa dur\u00e9e.</p>"
-            '<p class="secondaire"><a href="' + esc(BOX) + '" target="_blank" rel="noopener">'
-            'Ouvrir la box</a> \u00b7 '
-            '<a href="#" onclick="window.close();return false;">Fermer la page</a> '
-            "\u2014 la box n'accepte qu'une session d'administration : mets l'exporteur "
-            "en pause avant de l'ouvrir.</p>"
+            "</style></head><body><main>"
+            '<div class="tete"><h1 data-i18n="titre">' + tr["titre"] + "</h1>"
+            '<div class="langues" role="group" aria-label="Language">' + langues_html
+            + "</div></div>"
+            '<div class="carte">' + ligne_etat
+            + '<p class="secondaire" id="lien" data-i18n="' + cle_conn + '"' + attrs_conn + ">"
+            + texte_conn + "</p></div>"
+            + texte_form
+            + '<p class="secondaire" data-i18n="defaut" data-a="%g" data-b="%g">%s</p>'
+            % (PAUSE_DEFAUT, PAUSE_MAX, defaut_texte)
+            + '<p class="secondaire"><a href="' + esc(BOX) + '" target="_blank" rel="noopener" '
+            'data-i18n="ouvrir">' + tr["ouvrir"] + '</a> \u00b7 '
+            '<a href="#" onclick="window.close();return false;" data-i18n="fermer">'
+            + tr["fermer"] + '</a> <span data-i18n="rappel">' + tr["rappel"] + "</span></p>"
             "</main><script>" + js + "</script></body></html>\n")
 
 

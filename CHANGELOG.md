@@ -11,7 +11,8 @@ Première version publiée.
 - Appareils du LAN (`box_host_info`, `box_hosts_known`, `box_hosts_connected`), RSSI Wi-Fi
   (`box_host_rssi_dbm`) et débit de lien (`box_host_speed_bps`).
 - Firmware, uptime, état DOCSIS, mode modem, débits provisionnés, données de login.
-- Pause « visite box » (`/pause`, `/box-pause-ui`), désactivable par `BOX_PAUSE_ENABLE=0`.
+- Pause « visite box » (`/pause`, `/box-pause-ui`), désactivable par `BOX_PAUSE_ENABLE=0` ; page
+  d'état en quatre langues (anglais par défaut, `fr`/`de`/`it` via `BOX_LANGUE`), sélecteur mémorisé.
 - Certificat de la box épinglé (trust-on-first-use), session unique réutilisée, 503 « session
   occupée » distinct d'un échec de mot de passe, reprise après le hoquet DOCSIS du firmware.
 - `/`, `/metrics`, `/healthz`, `box_exporter_build_info{version}` ; `HEALTHCHECK` dans l'image.

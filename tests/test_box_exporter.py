@@ -440,13 +440,15 @@ class Pause(unittest.TestCase):
         try:
             base = "http://127.0.0.1:%d" % srv.server_address[1]
             html = urllib.request.urlopen(base + "/box-pause-ui", timeout=5).read().decode()
-            self.assertIn("Aucune pause en cours", html)
+            self.assertIn("No pause running", html)
             self.assertIn('action="/pause"', html)
             self.assertIn("Pause 10 min", html)
+            for l in ("en", "fr", "de", "it"):
+                self.assertIn('data-langue="%s"' % l, html)
             etat.pause(5)
             html = urllib.request.urlopen(base + "/box-pause-ui", timeout=5).read().decode()
             self.assertIn("Pause active", html)
-            self.assertIn("Reprendre maintenant", html)
+            self.assertIn("Resume now", html)
         finally:
             srv.shutdown()
             srv.server_close()
@@ -480,6 +482,29 @@ class Pause(unittest.TestCase):
         finally:
             srv.shutdown()
             srv.server_close()
+
+
+class Langues(unittest.TestCase):
+    """Page de pause en quatre langues : mêmes clés partout, langue servie réglée par BOX_LANGUE."""
+
+    def test_quatre_langues_memes_cles(self):
+        self.assertEqual(set(bx.TEXTES_PAUSE), {"en", "fr", "de", "it"})
+        ref = set(bx.TEXTES_PAUSE["en"])
+        for l, tx in bx.TEXTES_PAUSE.items():
+            self.assertEqual(set(tx), ref, "clés différentes en %s" % l)
+            for cle, v in tx.items():
+                self.assertTrue(str(v).strip(), "%s.%s vide" % (l, cle))
+
+    def test_langue_servie_par_defaut(self):
+        vrai = bx.LANGUE_DEFAUT
+        bx.LANGUE_DEFAUT = "de"
+        try:
+            html = bx.page_pause(bx.Etat(faux_box()))
+        finally:
+            bx.LANGUE_DEFAUT = vrai
+        self.assertIn('<html lang="de">', html)
+        self.assertIn("Keine Pause aktiv", html)
+        self.assertIn('data-langue="de" aria-pressed="true"', html)
 
 
 class Standard(unittest.TestCase):

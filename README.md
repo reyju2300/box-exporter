@@ -56,6 +56,7 @@ Les routes publiques continuent (`box_up` reste à 1) et l'exporteur se reconnec
 | `BOX_PAUSE_MAX` | `15` | plafond de pause, en minutes |
 | `BOX_HTTP_TIMEOUT` | `30` | délai par connexion HTTP entrante (secondes) |
 | `BOX_PAUSE_ENABLE` | `1` | `0` retire `/pause` et `/box-pause-ui` — pour un exporteur exposé sans proxy authentifiant |
+| `BOX_LANGUE` | `en` | langue servie par la page de pause : `en`, `fr`, `de` ou `it` (le sélecteur de la page reste disponible, choix mémorisé par le navigateur) |
 
 ## Métriques exposées
 

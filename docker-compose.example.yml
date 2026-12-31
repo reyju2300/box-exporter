@@ -29,6 +29,7 @@ services:
       BOX_PAUSE_DEFAUT: ${BOX_PAUSE_DEFAUT:-10}
       BOX_PAUSE_MAX: ${BOX_PAUSE_MAX:-15}
       BOX_PAUSE_ENABLE: ${BOX_PAUSE_ENABLE:-1}   # 0 retire /pause et /box-pause-ui
+      BOX_LANGUE: ${BOX_LANGUE:-en}             # langue par defaut de la page de pause (en/fr/de/it)
 
     secrets:
       - box_admin
