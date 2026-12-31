@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>box-exporter — your cable line, measured like a server</title>
+<meta name="description" content="Prometheus exporter for the Liberty Global Connect Box 3 cable modem: DOCSIS channels, error counters, event log, LAN hosts. One container, Python standard library only.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="box-exporter">
+<meta property="og:title" content="box-exporter — your cable line, measured like a server">
+<meta property="og:description" content="DOCSIS channels, error counters, event log, LAN hosts — an unofficial Prometheus exporter for the Connect Box 3. One container, no dependencies.">
+<meta property="og:url" content="https://reyju2300.github.io/box-exporter/">
+<meta property="og:image" content="https://reyju2300.github.io/box-exporter/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://reyju2300.github.io/box-exporter/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A1%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark light;
+    --bg: #0d1117; --fg: #e6edf3; --muted: #8b949e;
+    --accent: #58a6ff; --border: #30363d; --card: #161b22;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #ffffff; --fg: #1f2328; --muted: #656d76;
+            --accent: #0969da; --border: #d0d7de; --card: #f6f8fa; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 64px 24px 80px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .mark { font-weight: 650; letter-spacing: -0.01em; }
+  .langues { display: flex; gap: 4px; }
+  .langues button {
+    background: none; border: 1px solid transparent; color: var(--muted);
+    font: inherit; font-size: 13px; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .langues button[aria-pressed="true"] { color: var(--fg); border-color: var(--border); }
+  .langues button:hover { color: var(--accent); }
+  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.02em; margin: 48px 0 12px; }
+  .lede { font-size: 19px; color: var(--muted); margin: 0 0 28px; max-width: 62ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none;
+    font-size: 15px; font-weight: 550; border: 1px solid var(--border); color: var(--fg);
+    transition: border-color .15s, color .15s, transform .15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { color: #fff; filter: brightness(1.08); }
+  figure { margin: 0 0 16px; }
+  figure img {
+    width: 100%; height: auto; display: block; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--card);
+  }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: center; }
+  .film { margin-bottom: 56px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em;
+       color: var(--fg); font-weight: 600; margin: 0 0 20px;
+       padding-top: 22px; border-top: 1px solid var(--border); }
+  .intro { color: var(--muted); margin: 0 0 32px; max-width: 62ch; }
+  .points { display: grid; gap: 24px; margin-bottom: 56px; }
+  .point h3 { font-size: 17px; margin: 0 0 4px; font-weight: 600; }
+  .point p { margin: 0; color: var(--muted); }
+  p.fin { color: var(--muted); margin: 0 0 56px; max-width: 62ch; }
+  pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; margin: 0 0 56px;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  table { border-collapse: collapse; margin: 0 0 32px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; color: var(--fg); }
+  td { color: var(--muted); }
+  .chiffres { display: flex; flex-wrap: wrap; gap: 32px; margin-bottom: 56px; }
+  .chiffre strong { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+  .chiffre span { font-size: 13px; color: var(--muted); }
+  footer { border-top: 1px solid var(--border); padding-top: 24px; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="mark">box-exporter</span>
+    <div class="langues" role="group" aria-label="Language">
+      <button type="button" data-langue="en" aria-pressed="true">EN</button>
+      <button type="button" data-langue="fr" aria-pressed="false">FR</button>
+    </div>
+  </header>
+
+  <h1 data-en="Your cable line, measured like a server"
+      data-fr="Votre ligne câble, mesurée comme un serveur">Your cable line, measured like a server</h1>
+
+  <p class="lede"
+     data-en="The Connect Box 3 only shows its signal in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware to Prometheus — one container, one port, Python standard library only."
+     data-fr="La Connect Box 3 ne montre son signal que dans une page web lente, une seule session d'administration à la fois. box-exporter interroge la même API REST que cette page, garde la session ouverte et publie le DOCSIS, le journal, le LAN et le firmware dans Prometheus — un conteneur, un port, bibliothèque standard de Python uniquement.">The Connect Box 3 only shows its signal in a slow web page, one admin session at a time. box-exporter polls the same REST API that page uses, keeps the session open, and publishes DOCSIS, the log, the LAN and the firmware to Prometheus — one container, one port, Python standard library only.</p>
+
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/reyju2300/box-exporter"
+       data-en="View the source" data-fr="Voir le code">View the source</a>
+    <a class="btn" href="https://github.com/reyju2300/box-exporter#installation"
+       data-en="Installation" data-fr="Installation">Installation</a>
+  </div>
+
+  <figure class="film">
+    <img src="pause-ui.png" width="900" height="360"
+         data-alt-en="The pause page: no pause running, buttons for 5, 10, 15 minutes."
+         data-alt-fr="La page de pause : aucune pause en cours, boutons 5, 10, 15 minutes."
+         alt="The pause page: no pause running, buttons for 5, 10, 15 minutes.">
+    <figcaption
+      data-en="The pause page: one click closes the admin session on the box and frees the web UI for a visit."
+      data-fr="La page de pause&#8239;: un clic ferme la session d'administration sur la box et libère l'interface pour une visite.">The pause page: one click closes the admin session on the box and frees the web UI for a visit.</figcaption>
+  </figure>
+
+  <h2 data-en="What it publishes" data-fr="Ce qu'il publie"></h2>
+  <div class="points">
+    <div class="point">
+      <h3 data-en="Every channel, typed" data-fr="Chaque canal, typé">Every channel, typed</h3>
+      <p data-en="Power, SNR, RxMER, frequency and lock state for every downstream and upstream channel, tagged channel_type (sc_qam / ofdm / atdma / ofdma) and modulation — thresholds exclude OFDM channels by label, never by a hard-coded channel number."
+         data-fr="Puissance, SNR, RxMER, fréquence et verrouillage pour chaque canal descendant et montant, étiquetés channel_type (sc_qam / ofdm / atdma / ofdma) et modulation — les seuils écartent les canaux OFDM par étiquette, jamais par un numéro de canal en dur.">Power, SNR, RxMER, frequency and lock state for every downstream and upstream channel, tagged channel_type (sc_qam / ofdm / atdma / ofdma) and modulation — thresholds exclude OFDM channels by label, never by a hard-coded channel number.</p>
+    </div>
+    <div class="point">
+      <h3 data-en="Errors before the dropout" data-fr="Les erreurs avant la coupure">Errors before the dropout</h3>
+      <p data-en="Corrected and uncorrected counters per channel, T3 and T4 ranging timeouts — the usual prelude to losing sync. The OFDM RxMER unit quirk (tenths of a dB in the firmware) is normalised to dB."
+         data-fr="Compteurs corrigés et non corrigés par canal, timeouts T3 et T4 — le prélude habituel à une perte de synchro. La bizarrerie d'unité du RxMER OFDM (des dixièmes de dB dans le firmware) est ramenée en dB.">Corrected and uncorrected counters per channel, T3 and T4 ranging timeouts — the usual prelude to losing sync. The OFDM RxMER unit quirk (tenths of a dB in the firmware) is normalised to dB.</p>
+    </div>
+    <div class="point">
+      <h3 data-en="The log, by priority" data-fr="Le journal, par priorité">The log, by priority</h3>
+      <p data-en="The box's event log counted by family (sync failures, ranging timeouts, DHCP warnings, firmware updates, logins) and by priority (alert, critical, error, warning, notice) — the critical lines are no longer buried in a catch-all."
+         data-fr="Le journal de la box compté par famille (échecs de synchro, timeouts de ranging, avertissements DHCP, mises à jour de firmware, connexions) et par priorité (alert, critical, error, warning, notice) — les lignes critiques ne sont plus noyées dans un fourre-tout.">The box's event log counted by family (sync failures, ranging timeouts, DHCP warnings, firmware updates, logins) and by priority (alert, critical, error, warning, notice) — the critical lines are no longer buried in a catch-all.</p>
+    </div>
+    <div class="point">
+      <h3 data-en="Who is on the LAN" data-fr="Qui est sur le LAN">Who is on the LAN</h3>
+      <p data-en="Hosts seen by the box with MAC, name, interface and link speed, plus the Wi-Fi signal the box measures for each wireless client — the only Wi-Fi figure available without extra hardware."
+         data-fr="Les appareils vus par la box avec MAC, nom, interface et débit de lien, plus le signal Wi-Fi que la box mesure pour chaque client sans fil — la seule mesure Wi-Fi disponible sans matériel en plus.">Hosts seen by the box with MAC, name, interface and link speed, plus the Wi-Fi signal the box measures for each wireless client — the only Wi-Fi figure available without extra hardware.</p>
+    </div>
+    <div class="point">
+      <h3 data-en="Firmware, uptime, provisioning" data-fr="Firmware, uptime, débits provisionnés">Firmware, uptime, provisioning</h3>
+      <p data-en="Model, hardware and firmware version, modem uptime (a drop means a restart and a likely new public IP), registration state, bridge mode, and the provisioned service-flow rates per direction."
+         data-fr="Modèle, matériel et version de firmware, uptime du modem (une chute signale un redémarrage et une nouvelle IP publique probable), état d'enregistrement, mode bridge, et les débits provisionnés par direction.">Model, hardware and firmware version, modem uptime (a drop means a restart and a likely new public IP), registration state, bridge mode, and the provisioned service-flow rates per direction.</p>
+    </div>
+    <div class="point">
+      <h3 data-en="One session, politely shared" data-fr="Une session, partagée poliment">One session, politely shared</h3>
+      <p data-en="The box allows a single admin session and locks the account after repeated failures. The exporter keeps one session, treats 503 as &laquo; a human is logged in &raquo; (never an audit-lockout), backs off on a 401, and waits out the 5–6 s DOCSIS hiccup measured on the firmware."
+         data-fr="La box n'accepte qu'une session d'administration et verrouille le compte après des échecs répétés. L'exporteur garde une session, lit le 503 comme «&#8239;un humain est connecté&#8239;» (jamais un échec compté), recule sur un 401 et attend la fin du hoquet DOCSIS de 5 à 6 s mesuré sur le firmware.">The box allows a single admin session and locks the account after repeated failures. The exporter keeps one session, treats 503 as « a human is logged in » (never an audit-lockout), backs off on a 401, and waits out the 5–6 s DOCSIS hiccup measured on the firmware.</p>
+    </div>
+    <div class="point">
+      <h3 data-en="A pause for the visit" data-fr="Une pause pour la visite">A pause for the visit</h3>
+      <p data-en="GET /pause closes the session on the box side and stops authenticated polls for up to 15 minutes while a human opens the web UI; public metrics keep flowing, and the exporter reconnects on its own. BOX_PAUSE_ENABLE=0 removes the endpoints."
+         data-fr="GET /pause ferme la session côté box et suspend les relevés authentifiés jusqu'à 15 minutes pendant qu'un humain ouvre l'interface&#8239;; les métriques publiques continuent et l'exporteur se reconnecte seul. BOX_PAUSE_ENABLE=0 retire les points d'accès.">GET /pause closes the session on the box side and stops authenticated polls for up to 15 minutes while a human opens the web UI; public metrics keep flowing, and the exporter reconnects on its own. BOX_PAUSE_ENABLE=0 removes the endpoints.</p>
+    </div>
+  </div>
+
+  <h2 data-en="A few lines of /metrics" data-fr="Quelques lignes de /metrics"></h2>
+<pre><code>box_downstream_snr_db{channel="1",channel_type="sc_qam",modulation="qam_256"} 42.0
+box_downstream_rxmer_db{channel="32",channel_type="ofdm",modulation="qam_4096"} 41.0
+box_downstream_uncorrected_total{channel="1",channel_type="sc_qam",modulation="qam_256"} 11
+box_upstream_t3_timeouts_total{channel="7",channel_type="atdma",modulation="qam_64"} 2
+box_eventlog_entries{priority="critical"} 8
+box_eventlog_entries{priority="error"} 4
+box_host_rssi_dbm{band="band5g",mac="..."} -45
+box_exporter_build_info{version="1.2.0"} 1</code></pre>
+
+  <h2 data-en="Into the water" data-fr="Mise à l'eau"></h2>
+  <p class="intro"
+     data-en="A secret file, a data folder, one Compose service. The password never enters the image or the compose file; the box's self-signed certificate is pinned on first contact and checked afterwards."
+     data-fr="Un fichier secret, un dossier de données, un service Compose. Le mot de passe n'entre jamais dans l'image ni dans le compose&#8239;; le certificat auto-signé de la box est épinglé au premier contact puis vérifié.">A secret file, a data folder, one Compose service. The password never enters the image or the compose file; the box's self-signed certificate is pinned on first contact and checked afterwards.</p>
+<pre><code>mkdir -p secrets data
+printf '%s\n' 'box-admin-password' &gt; secrets/box_admin
+chmod 600 secrets/box_admin
+docker compose up -d --build</code></pre>
+  <p class="intro"
+     data-en="Then point Prometheus at it:"
+     data-fr="Puis pointez Prometheus dessus&#8239;:">Then point Prometheus at it:</p>
+<pre><code>scrape_configs:
+  - job_name: 'box-exporter'
+    scrape_interval: 60s
+    static_configs:
+      - targets: ['box-exporter:9706']</code></pre>
+
+  <h2 data-en="Compatibility" data-fr="Compatibilité"></h2>
+  <table>
+    <tr><th data-en="Model" data-fr="Modèle">Model</th><th data-en="Firmware" data-fr="Firmware">Firmware</th><th data-en="Date" data-fr="Date">Date</th></tr>
+    <tr><td>F3896LG</td><td>LG-RDK_14.12.3-2603.5</td><td data-en="December 2026" data-fr="décembre 2026">December 2026</td></tr>
+  </table>
+  <p class="fin"
+     data-en="Unofficial project, no link with the operator or the manufacturer. The box's REST API is undocumented: routes and payloads were measured on one model — a firmware update can rename them and break the exporter. Another model or firmware? Open an issue with the output of --decouverte (already masked)."
+     data-fr="Projet non officiel, sans lien avec l'opérateur ni le fabricant. L'API REST de la box n'est pas documentée&#8239;: routes et réponses ont été relevées sur un modèle — un firmware peut les renommer et casser l'exporteur. Un autre modèle ou firmware&#8239;? Ouvrez une issue avec la sortie de --decouverte (déjà masquée).">Unofficial project, no link with the operator or the manufacturer. The box's REST API is undocumented: routes and payloads were measured on one model — a firmware update can rename them and break the exporter. Another model or firmware? Open an issue with the output of --decouverte (already masked).</p>
+
+  <div class="chiffres">
+    <div class="chiffre"><strong>0</strong><span data-en="external packages" data-fr="paquets externes">external packages</span></div>
+    <div class="chiffre"><strong>1</strong><span data-en="container" data-fr="conteneur">container</span></div>
+    <div class="chiffre"><strong>32</strong><span data-en="metrics" data-fr="métriques">metrics</span></div>
+    <div class="chiffre"><strong>26</strong><span data-en="tests, no network" data-fr="tests, sans réseau">tests, no network</span></div>
+    <div class="chiffre"><strong>MIT</strong><span data-en="license" data-fr="licence">license</span></div>
+  </div>
+
+  <footer>
+    <span data-en="MIT licensed. A black box made readable — one Prometheus exporter for a cable modem that shows its signal to nobody."
+          data-fr="Sous licence MIT. Une boîte noire rendue lisible — un exporteur Prometheus pour un modem câble qui ne montre son signal à personne.">MIT licensed. A black box made readable — one Prometheus exporter for a cable modem that shows its signal to nobody.</span>
+    — <a href="https://github.com/reyju2300/box-exporter">github.com/reyju2300/box-exporter</a>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var CLE = 'box-exporter-page-langue';
+
+  function appliquer(langue) {
+    document.documentElement.lang = langue;
+    document.querySelectorAll('[data-en][data-fr]').forEach(function (el) {
+      el.textContent = el.getAttribute('data-' + langue);
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function (img) {
+      var alt = img.getAttribute('data-alt-' + langue);
+      if (alt) img.setAttribute('alt', alt);
+    });
+    document.querySelectorAll('.langues button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.langue === langue));
+    });
+    try { localStorage.setItem(CLE, langue); } catch (e) {}
+  }
+
+  document.querySelectorAll('.langues button').forEach(function (b) {
+    b.addEventListener('click', function () { appliquer(b.dataset.langue); });
+  });
+
+  var choisi = null;
+  try { choisi = localStorage.getItem(CLE); } catch (e) {}
+  var langue = choisi ||
+    ((navigator.language || 'en').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en');
+  appliquer(langue);
+})();
+</script>
+</body>
+</html>
